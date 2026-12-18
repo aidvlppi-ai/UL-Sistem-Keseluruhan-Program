@@ -1863,22 +1863,28 @@
           const res = await fetch(`${url}?action=getByName&sheet=${encodeURIComponent(sheetName)}`);
           const json = await res.json();
           if (json && json.status === 'success' && Array.isArray(json.rows)) {
-            return json.rows;
+            return { ok: true, rows: json.rows };
           }
-          return null;
+          return { ok: false, error: (json && json.message) ? json.message : 'Tab kosong atau tiada respons.' };
         } catch (e) {
-          return null;
+          return { ok: false, error: e.message };
         }
       };
 
       try {
-        const [latihanRows, kompRows, bandingRows, sangRows, sumSangRows] = await Promise.all([
+        const [latihanRes, kompRes, bandingRes, sangRes, sumSangRes] = await Promise.all([
           fetchTab('LAPORAN LATIHAN 2026'),
           fetchTab('SUMMARY KOMPETENSI'),
           fetchTab('PERBANDINGAN 2024-2026'),
           fetchTab('PROGRAM SANGKUTAN 2026'),
           fetchTab('SUMMARY SANGKUTAN')
         ]);
+
+        const latihanRows = latihanRes.ok ? latihanRes.rows : null;
+        const kompRows = kompRes.ok ? kompRes.rows : null;
+        const bandingRows = bandingRes.ok ? bandingRes.rows : null;
+        const sangRows = sangRes.ok ? sangRes.rows : null;
+        const sumSangRows = sumSangRes.ok ? sumSangRes.rows : null;
 
         let log = [];
         let loadedAny = false;
@@ -1921,6 +1927,8 @@
           }).filter(x => x.nama);
           log.push(`SUMMARY KOMPETENSI: ${state.kompetensi.length} rekod`);
           loadedAny = true;
+        } else {
+          log.push(`SUMMARY KOMPETENSI: tiada/gagal (${kompRes.error || '0 baris'})`);
         }
 
         if (bandingRows && bandingRows.length > 0) {
