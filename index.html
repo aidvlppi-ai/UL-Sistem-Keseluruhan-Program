@@ -1863,15 +1863,17 @@
       }
     }
 
-    async function importFromNewReportSheet() {
+    async function importFromNewReportSheet(isAuto = false) {
       const inputEl = document.getElementById('sync-webapp-url');
       const url = (inputEl ? inputEl.value : '').trim() || window.APPS_SCRIPT_URL || localStorage.getItem(SYNC_URL_KEY) || '';
       if (!url) {
-        setSyncStatus('Sila masukkan Web App URL dahulu.', true);
+        if (!isAuto) setSyncStatus('Sila masukkan Web App URL dahulu.', true);
         return;
       }
       localStorage.setItem(SYNC_URL_KEY, url);
-      setSyncStatus('Menarik data terus daripada 5 tab Google Sheet Laporan Baharu...');
+      if (!isAuto) {
+        setSyncStatus('Menarik data terus daripada 5 tab Google Sheet Laporan Baharu...');
+      }
 
       const fetchTab = async (sheetName) => {
         try {
@@ -2004,10 +2006,16 @@
 
         saveState(true);
         renderAll();
-        setSyncStatus('Berjaya tarik data terus dari Sheet Laporan Baharu!\n' + log.join('\n'));
+        if (!isAuto) {
+          setSyncStatus('Berjaya tarik data terus dari Sheet Laporan Baharu!\n' + log.join('\n'));
+        }
         showToast('Data Sheet Laporan Baharu berjaya dimuatkan!');
       } catch (err) {
-        setSyncStatus('Ralat tarik data: ' + err.message, true);
+        if (!isAuto) {
+          setSyncStatus('Ralat tarik data: ' + err.message, true);
+        } else {
+          console.warn('Auto-tarik Sheet Laporan Baharu gagal:', err);
+        }
         showToast('Gagal tarik data: ' + err.message, true);
       }
     }
@@ -2130,9 +2138,9 @@
             badge.textContent = "Status Firebase: ✓ Bersambung (URL berjaya dimuatkan dari tetapan/url)";
             badge.className = "text-[11px] mt-1.5 font-semibold text-emerald-700";
           }
-          if (typeof importAndMapFromSheets === "function") {
-            showToast("Menarik data terkini dari Google Sheet...");
-            importAndMapFromSheets(true);
+          if (typeof importFromNewReportSheet === "function") {
+            showToast("Menarik data terkini dari Google Sheet Laporan Baharu...");
+            importFromNewReportSheet(true);
           }
         } else {
           if (badge) {
@@ -2146,9 +2154,9 @@
           window.APPS_SCRIPT_URL = fallbackUrl;
           const input = document.getElementById("sync-webapp-url");
           if (input) input.value = fallbackUrl;
-          if (typeof importAndMapFromSheets === "function") {
-            showToast("Menarik data terkini dari Google Sheet...");
-            importAndMapFromSheets(true);
+          if (typeof importFromNewReportSheet === "function") {
+            showToast("Menarik data terkini dari Google Sheet Laporan Baharu...");
+            importFromNewReportSheet(true);
           }
         }
         if (badge) {
