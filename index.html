@@ -1,0 +1,2125 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Laporan Latihan &amp; Sangkutan USIM 2026</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            usim: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              600: '#059669',
+              700: '#047857',
+              800: '#0f5132',
+              900: '#14532d',
+              950: '#0b341c',
+            },
+            gold: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              500: '#d97706',
+              600: '#b45309',
+              700: '#92400e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+    .nav-item.active {
+      background-color: rgba(255, 255, 255, 0.14);
+      border-left: 4px solid #f59e0b;
+      color: #ffffff;
+    }
+    .table-scroll::-webkit-scrollbar { height: 7px; width: 7px; }
+    .table-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .table-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium transition-all">
+    <span id="toast-icon" class="text-emerald-400">✓</span>
+    <span id="toast-msg">Tindakan berjaya</span>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="no-print fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-gradient-to-b from-usim-900 via-usim-800 to-usim-950 text-slate-100 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 shadow-2xl">
+      <!-- Brand Header -->
+      <div class="px-5 py-5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-bold text-sm tracking-tight text-white leading-tight">LAPORAN LATIHAN</h1>
+            <p class="text-[11px] text-amber-300 font-medium">&amp; Sangkutan USIM 2026</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-white/10 text-slate-200" aria-label="Tutup menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 overflow-y-auto py-4 space-y-1 px-2">
+        <p class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-300/70">Menu Utama</p>
+        <button onclick="switchView('dashboard')" data-view="dashboard" class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-emerald-50 hover:bg-white/10 transition text-left">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+          <span>Dashboard Utama</span>
+        </button>
+
+        <p class="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-300/70">Modul Latihan</p>
+        <button onclick="switchView('latihan')" data-view="latihan" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-emerald-50 hover:bg-white/10 transition text-left">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Laporan Latihan 2026</span>
+        </button>
+        <button onclick="switchView('kompetensi')" data-view="kompetensi" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-emerald-50 hover:bg-white/10 transition text-left">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span>Summary Kompetensi</span>
+        </button>
+        <button onclick="switchView('perbandingan')" data-view="perbandingan" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-emerald-50 hover:bg-white/10 transition text-left">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+          <span>Perbandingan 2024–2026</span>
+        </button>
+
+        <p class="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-300/70">Modul Sangkutan</p>
+        <button onclick="switchView('sangkutan')" data-view="sangkutan" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-emerald-50 hover:bg-white/10 transition text-left">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Program Sangkutan 2026</span>
+        </button>
+        <button onclick="switchView('summary-sangkutan')" data-view="summary-sangkutan" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-emerald-50 hover:bg-white/10 transition text-left">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Summary Sangkutan</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer Actions -->
+      <div class="p-4 border-t border-white/10 space-y-2 bg-black/15">
+        <button onclick="openConfirmReset('sample')" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Reset Data Contoh
+        </button>
+        <button onclick="openConfirmReset('clear')" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/30 text-xs font-medium text-rose-100 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          Kosongkan Semua Data
+        </button>
+        <p class="text-[10px] text-emerald-200/70 text-center pt-1 leading-snug">
+          Seksyen Latihan &amp; Pembangunan<br/>Jabatan Pendaftar, USIM
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="no-print sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="Buka menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="min-w-0">
+            <h2 id="page-title" class="text-lg sm:text-xl font-bold text-slate-900 truncate">Dashboard Utama</h2>
+            <p id="page-subtitle" class="text-xs text-slate-500 truncate">Ringkasan eksekutif pelaksanaan kursus, latihan &amp; sangkutan USIM 2026</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="openSheetSyncModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-usim-800 hover:bg-usim-900 text-white text-xs font-semibold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <span class="hidden sm:inline">Integrasi Google Sheet</span>
+            <span class="sm:hidden">Sheet</span>
+          </button>
+          <button onclick="saveAllToNewSheet()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition" title="Simpan semua data ke Google Sheet Baharu">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+            <span class="hidden sm:inline">Simpan ke Sheet</span>
+            <span class="sm:hidden">Simpan</span>
+          </button>
+          <button onclick="window.print()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            Cetak
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="flex-1 p-4 sm:p-6 space-y-6 max-w-[1600px] w-full mx-auto">
+
+        <!-- 1. DASHBOARD UTAMA -->
+        <section id="view-dashboard" class="view-section fade-in space-y-6">
+          <!-- KPI Banner -->
+          <div id="sample-banner" class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span><strong>Nota:</strong> Paparan awal menggunakan <strong>data contoh</strong> supaya carta dan KPI mudah disemak. Semua angka dikira secara automatik (bukan teks statik). Anda boleh sunting, tambah atau kosongkan data bila-bila masa.</span>
+            </div>
+            <button onclick="document.getElementById('sample-banner').classList.add('hidden')" class="text-amber-700 hover:text-amber-900 font-semibold underline">Tutup</button>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">PTJ Aktif</span>
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-usim-800 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                </div>
+              </div>
+              <div id="kpi-ptj" class="text-2xl font-extrabold text-slate-900">0</div>
+              <p id="kpi-ptj-sub" class="text-xs text-slate-500 mt-1">Utama: 0 | PTJ: 0</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Kursus Dilaksanakan</span>
+                <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                </div>
+              </div>
+              <div id="kpi-kursus" class="text-2xl font-extrabold text-slate-900">0</div>
+              <p class="text-xs text-emerald-700 font-medium mt-1">Tahun 2026 (Automatik)</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Kos Perbelanjaan</span>
+                <div class="w-9 h-9 rounded-xl bg-amber-50 text-gold-600 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+              </div>
+              <div id="kpi-kos" class="text-2xl font-extrabold text-slate-900">RM 0.00</div>
+              <p id="kpi-kos-sub" class="text-xs text-slate-500 mt-1">Jumlah kos latihan 2026</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Jumlah Penyertaan</span>
+                <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </div>
+              </div>
+              <div id="kpi-peserta" class="text-2xl font-extrabold text-slate-900">0</div>
+              <p id="kpi-peserta-sub" class="text-xs text-slate-500 mt-1">L: 0 | W: 0</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Staf Sangkutan 2026</span>
+                <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                </div>
+              </div>
+              <div id="kpi-sangkutan" class="text-2xl font-extrabold text-slate-900">0</div>
+              <p class="text-xs text-slate-500 mt-1">Rekod sangkutan aktif</p>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-sm">Perbandingan Kursus &amp; Kos (2024–2026)</h3>
+                  <p class="text-xs text-slate-500">Diselaraskan secara automatik dari Laporan Latihan 2026</p>
+                </div>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="chart-comparison"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="mb-4">
+                <h3 class="font-bold text-slate-900 text-sm">Kategori Perkhidmatan Peserta (2026)</h3>
+                <p class="text-xs text-slate-500">Pengurusan Tertinggi, P&amp;P, dan Kumpulan Pelaksana</p>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="chart-category"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="mb-4">
+                <h3 class="font-bold text-slate-900 text-sm">Pecahan Jantina Peserta (Lelaki vs Wanita)</h3>
+                <p class="text-xs text-slate-500">Jumlah dikira daripada keseluruhan PTJ</p>
+              </div>
+              <div class="relative h-64 w-full flex items-center justify-center">
+                <canvas id="chart-gender"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="mb-4">
+                <h3 class="font-bold text-slate-900 text-sm">Pecahan Asal Peserta (USIM vs Luar)</h3>
+                <p class="text-xs text-slate-500">Staf/Pelajar dalaman berbanding peserta luar</p>
+              </div>
+              <div class="relative h-64 w-full flex items-center justify-center">
+                <canvas id="chart-origin"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Corrections Applied Checklist -->
+          <div class="bg-gradient-to-r from-usim-900 to-usim-800 rounded-2xl p-5 text-white shadow-sm">
+            <h3 class="font-bold text-sm text-amber-300 mb-3 flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Pembetulan Formula &amp; Struktur Daripada Fail Excel Asal Telah Diterapkan
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-emerald-50">
+              <div class="bg-white/10 rounded-xl p-3">
+                <p class="font-semibold text-white mb-1">Laporan Latihan 2026</p>
+                <p>Subtotal seragam untuk kedua-dua seksyen, formula <strong>SUM</strong> Lelaki &amp; Wanita ditambah di Jumlah Besar, dan angka KPI tidak lagi statik.</p>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <p class="font-semibold text-white mb-1">Perbandingan 2024–2026</p>
+                <p>Tajuk dibetulkan (2024–2026), ralat julat <strong>D20</strong> &amp; baris tertinggal <strong>Q20</strong> dibaiki, serta data 2026 disegerakkan secara automatik.</p>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <p class="font-semibold text-white mb-1">Summary Kompetensi</p>
+                <p>Tiada lagi <em>merged cells</em> dalam baris data supaya carian &amp; tapis berfungsi lancar. Jumlah <strong>Kos Program (RM)</strong> ditambah di bahagian bawah.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. LAPORAN LATIHAN 2026 -->
+        <section id="view-latihan" class="view-section hidden fade-in space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Pelaksanaan Kursus, Latihan &amp; Sangkutan 2026</h3>
+              <p class="text-xs text-slate-500">Dikelompokkan kepada PTJ Latihan Utama dan Pusat Tanggungjawab (PTJ) dengan pengiraan subtotal tepat.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportCSV('latihan')" class="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1.5 transition">
+                <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Eksport CSV
+              </button>
+              <button onclick="openLatihanModal()" class="px-3.5 py-2 rounded-lg bg-usim-800 hover:bg-usim-900 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                Tambah Rekod PTJ
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full text-xs text-left whitespace-nowrap">
+                <thead class="bg-usim-900 text-white uppercase tracking-wider text-[10px]">
+                  <tr>
+                    <th class="px-3 py-3 text-center">Bil</th>
+                    <th class="px-3 py-3 min-w-[210px]">Pusat Tanggungjawab</th>
+                    <th class="px-3 py-3 text-right">Kursus</th>
+                    <th class="px-3 py-3 text-right">Kos (RM)</th>
+                    <th class="px-3 py-3 text-right">Lelaki</th>
+                    <th class="px-3 py-3 text-right">Wanita</th>
+                    <th class="px-3 py-3 text-right">USIM</th>
+                    <th class="px-3 py-3 text-right">Luar</th>
+                    <th class="px-3 py-3 text-right">Peng. Tertinggi</th>
+                    <th class="px-3 py-3 text-right">P&amp;P</th>
+                    <th class="px-3 py-3 text-right">Pelaksana</th>
+                    <th class="px-3 py-3 text-right bg-usim-950">Jum. Penyertaan</th>
+                    <th class="px-3 py-3 text-center no-print">Tindakan</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-latihan" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. SUMMARY KOMPETENSI -->
+        <section id="view-kompetensi" class="view-section hidden fade-in space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Senarai Keperluan Kursus Berdasarkan Kompetensi Staf</h3>
+              <p class="text-xs text-slate-500">Jadual rata (tanpa <em>merged cells</em>) untuk memudahkan carian, tapis dan pengiraan jumlah kos.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportCSV('kompetensi')" class="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1.5 transition">
+                <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Eksport CSV
+              </button>
+              <button onclick="openKompetensiModal()" class="px-3.5 py-2 rounded-lg bg-usim-800 hover:bg-usim-900 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                Tambah Program
+              </button>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div class="bg-white rounded-xl border border-slate-200 p-3 flex flex-wrap items-center gap-3 shadow-sm">
+            <input id="komp-search" oninput="renderKompetensi()" type="text" placeholder="Cari nama program, kompetensi, tempat..." class="flex-1 min-w-[200px] px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-usim-600" />
+            <select id="komp-filter-ptj" onchange="renderKompetensi()" class="px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-usim-600">
+              <option value="">Semua PTJ</option>
+            </select>
+            <select id="komp-filter-anjuran" onchange="renderKompetensi()" class="px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-usim-600">
+              <option value="">Semua Anjuran</option>
+              <option value="Dalaman USIM">Dalaman USIM</option>
+              <option value="Luar USIM">Luar USIM</option>
+            </select>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-usim-900 text-white uppercase tracking-wider text-[10px]">
+                  <tr>
+                    <th class="px-3 py-3 text-center">Bil</th>
+                    <th class="px-3 py-3">PTJ</th>
+                    <th class="px-3 py-3 min-w-[200px]">Nama Program / Kursus</th>
+                    <th class="px-3 py-3">Kompetensi Fungsian</th>
+                    <th class="px-3 py-3">Tempat / Platform</th>
+                    <th class="px-3 py-3 whitespace-nowrap">Tarikh</th>
+                    <th class="px-3 py-3 text-right">Penyertaan</th>
+                    <th class="px-3 py-3">Anjuran</th>
+                    <th class="px-3 py-3 text-right whitespace-nowrap">Kos Program (RM)</th>
+                    <th class="px-3 py-3 text-right whitespace-nowrap bg-usim-950">Jumlah (RM)</th>
+                    <th class="px-3 py-3 text-center no-print">Tindakan</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-kompetensi" class="divide-y divide-slate-100"></tbody>
+                <tfoot id="tfoot-kompetensi" class="bg-emerald-50 font-bold text-usim-900 border-t-2 border-usim-800"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. PERBANDINGAN 2024-2026 -->
+        <section id="view-perbandingan" class="view-section hidden fade-in space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">LAPORAN PERBANDINGAN PELAKSANAAN KURSUS DAN LATIHAN 2024-2026</h3>
+              <p class="text-xs text-slate-500">Angka <strong>2026 disegerakkan secara automatik</strong> dari Laporan Latihan 2026. Kolum 2025 &amp; 2024 boleh disunting terus.</p>
+            </div>
+            <button onclick="exportCSV('perbandingan')" class="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1.5 transition">
+              <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Eksport CSV
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full text-[11px] text-left whitespace-nowrap">
+                <thead class="bg-usim-900 text-white uppercase text-[10px]">
+                  <tr>
+                    <th rowspan="2" class="px-3 py-2 border-r border-white/10 text-center">Bil</th>
+                    <th rowspan="2" class="px-3 py-2 border-r border-white/10 min-w-[200px]">Pusat Tanggungjawab</th>
+                    <th colspan="3" class="px-2 py-1.5 text-center border-r border-white/10 bg-emerald-800">2026 (Auto)</th>
+                    <th colspan="3" class="px-2 py-1.5 text-center border-r border-white/10 bg-slate-700">2025 (Sunting)</th>
+                    <th colspan="3" class="px-2 py-1.5 text-center border-r border-white/10 bg-slate-800">2024 (Sunting)</th>
+                    <th rowspan="2" class="px-3 py-2 text-center bg-amber-700">Status Kursus<br/>(2025→2026)</th>
+                  </tr>
+                  <tr class="bg-usim-950/90 text-[10px]">
+                    <th class="px-2 py-1.5 text-right">Kursus</th>
+                    <th class="px-2 py-1.5 text-right">Kos (RM)</th>
+                    <th class="px-2 py-1.5 text-right border-r border-white/10">Peserta</th>
+                    <th class="px-2 py-1.5 text-right">Kursus</th>
+                    <th class="px-2 py-1.5 text-right">Kos (RM)</th>
+                    <th class="px-2 py-1.5 text-right border-r border-white/10">Peserta</th>
+                    <th class="px-2 py-1.5 text-right">Kursus</th>
+                    <th class="px-2 py-1.5 text-right">Kos (RM)</th>
+                    <th class="px-2 py-1.5 text-right border-r border-white/10">Peserta</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-perbandingan" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+            <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+              <span><strong>Disediakan oleh:</strong> Seksyen Latihan dan Pembangunan, Bahagian Pembangunan Sumber Manusia, Jabatan Pendaftar</span>
+              <span>Tarikh kemaskini sistem: 2026</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. PROGRAM SANGKUTAN 2026 -->
+        <section id="view-sangkutan" class="view-section hidden fade-in space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Senarai Program Sangkutan Staf Pentadbiran USIM 2026</h3>
+              <p class="text-xs text-slate-500">Rekod pegawai, agensi sangkutan, peruntukan, pemantauan dan status laporan.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportCSV('sangkutan')" class="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1.5 transition">
+                <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Eksport CSV
+              </button>
+              <button onclick="openSangkutanModal()" class="px-3.5 py-2 rounded-lg bg-usim-800 hover:bg-usim-900 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                Tambah Staf
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-3 flex flex-wrap items-center gap-3 shadow-sm">
+            <input id="sang-search" oninput="renderSangkutan()" type="text" placeholder="Cari no. staf, nama, PTJ, agensi..." class="flex-1 min-w-[200px] px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-usim-600" />
+            <select id="sang-filter-status" onchange="renderSangkutan()" class="px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-usim-600">
+              <option value="">Semua Status</option>
+              <option value="Selesai">Selesai</option>
+              <option value="Dalam Proses">Dalam Proses</option>
+              <option value="Belum Hantar">Belum Hantar</option>
+            </select>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full text-xs text-left whitespace-nowrap">
+                <thead class="bg-usim-900 text-white uppercase text-[10px]">
+                  <tr>
+                    <th class="px-3 py-3 text-center">Bil</th>
+                    <th class="px-3 py-3">No. Staf</th>
+                    <th class="px-3 py-3">Nama</th>
+                    <th class="px-3 py-3">Jawatan</th>
+                    <th class="px-3 py-3">PTJ</th>
+                    <th class="px-3 py-3">Agensi Dipilih</th>
+                    <th class="px-3 py-3">Tarikh</th>
+                    <th class="px-3 py-3">Tarikh Pemantau</th>
+                    <th class="px-3 py-3 text-right">Peruntukan Pendaftar (RM)</th>
+                    <th class="px-3 py-3 text-right">Peruntukan PTJ (RM)</th>
+                    <th class="px-3 py-3 text-center">Status Laporan</th>
+                    <th class="px-3 py-3">Kod MyTrams</th>
+                    <th class="px-3 py-3 text-center no-print">Tindakan</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-sangkutan" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. SUMMARY SANGKUTAN (2010-2026) -->
+        <section id="view-summary-sangkutan" class="view-section hidden fade-in space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Rekap Program Sangkutan Staf Mengikut Tahun (2010–2026)</h3>
+              <p class="text-xs text-slate-500">Pecahan mengikut jantina, kumpulan perkhidmatan (P&amp;P / Pelaksana), dan lokasi (Luar / Dalam Negara). Susunan auto mengikut tahun.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportCSV('summary-sangkutan')" class="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1.5 transition">
+                <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Eksport CSV
+              </button>
+              <button onclick="openSummarySangkutanModal()" class="px-3.5 py-2 rounded-lg bg-usim-800 hover:bg-usim-900 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                Tambah Barisan
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h4 class="font-bold text-slate-900 text-sm mb-3">Trend Penyertaan Sangkutan Mengikut Tahun</h4>
+            <div class="relative h-64 w-full">
+              <canvas id="chart-sangkutan-trend"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full text-[11px] text-center whitespace-nowrap">
+                <thead class="bg-usim-900 text-white uppercase text-[10px]">
+                  <tr>
+                    <th rowspan="2" class="px-3 py-2 border-r border-white/10">Tahun</th>
+                    <th rowspan="2" class="px-3 py-2 border-r border-white/10">Jumlah Staf</th>
+                    <th colspan="2" class="px-2 py-1 border-r border-white/10">Jantina</th>
+                    <th colspan="2" class="px-2 py-1 border-r border-white/10">P&amp;P</th>
+                    <th colspan="2" class="px-2 py-1 border-r border-white/10">Pelaksana</th>
+                    <th colspan="2" class="px-2 py-1 border-r border-white/10">Luar Negara</th>
+                    <th colspan="2" class="px-2 py-1 border-r border-white/10">Dalam Negara</th>
+                    <th rowspan="2" class="px-3 py-2 text-left">Catatan</th>
+                    <th rowspan="2" class="px-3 py-2 no-print">Sunting</th>
+                  </tr>
+                  <tr class="bg-usim-950/90 text-[10px]">
+                    <th class="px-2 py-1">L</th><th class="px-2 py-1 border-r border-white/10">P</th>
+                    <th class="px-2 py-1">L</th><th class="px-2 py-1 border-r border-white/10">P</th>
+                    <th class="px-2 py-1">L</th><th class="px-2 py-1 border-r border-white/10">P</th>
+                    <th class="px-2 py-1">L</th><th class="px-2 py-1 border-r border-white/10">P</th>
+                    <th class="px-2 py-1">L</th><th class="px-2 py-1 border-r border-white/10">P</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-summary-sangkutan" class="divide-y divide-slate-100"></tbody>
+                <tfoot id="tfoot-summary-sangkutan" class="bg-emerald-50 font-bold text-usim-900 border-t-2 border-usim-800"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- GENERIC MODAL -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 id="modal-title" class="font-bold text-slate-900 text-sm">Tambah Rekod</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="modal-form" class="overflow-y-auto p-5 space-y-4 text-xs"></form>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL (No native confirm/alert) -->
+  <div id="confirm-overlay" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <h3 id="confirm-title" class="font-bold text-slate-900 text-base">Pengesahan</h3>
+      <p id="confirm-msg" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirm()" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50">Batal</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-lg bg-usim-800 hover:bg-usim-900 text-xs font-semibold text-white">Sahkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GOOGLE SHEETS SYNC MODAL -->
+  <div id="sync-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="font-bold text-slate-900 text-sm">Integrasi Google Sheets (Read-Only Asal → Sheet Laporan Baharu)</h3>
+          <p class="text-[11px] text-slate-500">ID Sheet Asal: <span class="font-mono">1RrrpEaAJwYL_z1R0Dx-iDH-YPxIIB7dqKxs3aBWkKSg</span></p>
+        </div>
+        <button onclick="closeSheetSyncModal()" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Web App URL (Apps Script dari Google Sheet Laporan Baharu)</label>
+          <div class="flex gap-2">
+            <input id="sync-webapp-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-usim-600 font-mono text-[11px]" />
+            <button onclick="saveUrlToFirebase()" class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-semibold whitespace-nowrap transition">
+              Simpan URL
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">URL akan disimpan secara online di <strong>Firebase Firestore</strong> (koleksi <span class="font-mono">tetapan/url</span>) dan dimuatkan secara automatik.</p>
+          <p id="firebase-conn-badge" class="text-[11px] mt-1.5 font-medium text-slate-500">Status Firebase: Menyemak sambungan...</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button onclick="testSheetGid('491291035')" class="px-3 py-2.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-usim-900 font-semibold transition">
+            Tarik Pratonton GID 491291035
+          </button>
+          <button onclick="testSheetGid('1502600884')" class="px-3 py-2.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-usim-900 font-semibold transition">
+            Tarik Pratonton GID 1502600884
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-200">
+          <button onclick="importAndMapFromSheets()" class="w-full px-4 py-2.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold transition">
+            Tarik &amp; Padankan Data Automatik ke Sistem (A/B/C → Jadual)
+          </button>
+        </div>
+        <div id="sync-status" class="hidden rounded-lg p-3 bg-slate-100 text-slate-700 font-mono text-[11px] max-h-40 overflow-auto whitespace-pre-wrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE, SAMPLE DATA & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'usim_latihan_sangkutan_2026_v1';
+
+    // Senarai rasmi Pusat Tanggungjawab (PTJ) USIM
+    const PTJ_LIST = [
+      'CETL',
+      'CQA',
+      'FEM',
+      'FKAB',
+      'FKP',
+      'FPBU',
+      'FPG',
+      'FPQS',
+      'FPSK',
+      'FST',
+      'FSU',
+      'IFFAH',
+      'I-ROSH',
+      'ISI',
+      'JABATAN BENDAHARI',
+      'JABATAN CANSELORI',
+      'JABATAN KESELAMATAN',
+      'JABATAN PENDAFTAR',
+      'JABATAN PERPUSTAKAAN',
+      'JPPF',
+      'JUU',
+      'KOLEJ PERMATA INSAN',
+      'PEJABAT AUDIT DALAM',
+      'PEJABAT INTEGRITI',
+      'PHEP',
+      'PKU',
+      'PKUU',
+      'PLIMJI',
+      'PPA',
+      'PPKI',
+      'PPPI',
+      'PPT',
+      'PRUPEL',
+      'PUSAKA',
+      'PUSAT ISLAM',
+      'PUSAT KEBUDAYAAN',
+      'PUSAT PENERBIT',
+      'PUSAT SUKAN',
+      'PUSAT TAMHIDI',
+      'PWZ',
+      'SDEC',
+      'STRACOMM',
+      'UMMI MAKTUM',
+      'USIM ALAMIYYAH',
+      'USIM PACE'
+    ];
+
+    // Senarai PTJ Latihan Utama (mengikut gambar)
+    const PTJ_UTAMA_LIST = [
+      'JABATAN PENDAFTAR',
+      'PPPI',
+      'PUSAT ISLAM',
+      'CETL',
+      'SDEC',
+      'PEJABAT INTEGRITI'
+    ];
+
+    // Fungsi pembantu untuk bina <option> dropdown PTJ (boleh ditapis mengikut kumpulan)
+    function buildPtjOptions(selectedVal = '', groupFilter = null) {
+      const current = String(selectedVal || '').trim();
+      let sourceList = PTJ_LIST;
+      if (groupFilter === 'utama') {
+        sourceList = PTJ_LIST.filter(p => PTJ_UTAMA_LIST.includes(p.toUpperCase()));
+      } else if (groupFilter === 'ptj') {
+        sourceList = PTJ_LIST.filter(p => !PTJ_UTAMA_LIST.includes(p.toUpperCase()));
+      }
+      const options = [`<option value="">-- Pilih PTJ --</option>`];
+      sourceList.forEach(p => {
+        const isSel = current.toUpperCase() === p.toUpperCase() ? 'selected' : '';
+        options.push(`<option value="${esc(p)}" ${isSel}>${esc(p)}</option>`);
+      });
+      // Kekalkan nilai lama jika rekod sedia ada tiada dalam senarai yang ditapis
+      if (current && !sourceList.some(p => p.toUpperCase() === current.toUpperCase())) {
+        options.push(`<option value="${esc(current)}" selected>${esc(current)} (Sedia Ada)</option>`);
+      }
+      return options.join('');
+    }
+
+    function getDefaultState() {
+      return {
+        latihan: [
+          { id: 1, group: 'utama', name: 'Jabatan Pendaftar (Bahagian Pembangunan Sumber Manusia)', kursus: 45, kos: 125000, lelaki: 680, wanita: 920, usim: 1520, luar: 80, tertinggi: 24, pnp: 610, pelaksana: 966 },
+          { id: 2, group: 'utama', name: 'Pusat Pengajaran & Pembelajaran (CCTL)', kursus: 28, kos: 64500, lelaki: 310, wanita: 490, usim: 760, luar: 40, tertinggi: 12, pnp: 680, pelaksana: 108 },
+          { id: 3, group: 'utama', name: 'Pusat Sistem Maklumat & Komunikasi (SDEC)', kursus: 19, kos: 48200, lelaki: 290, wanita: 210, usim: 470, luar: 30, tertinggi: 6, pnp: 210, pelaksana: 284 },
+          { id: 4, group: 'ptj', name: 'Fakulti Syariah dan Undang-Undang (FSU)', kursus: 22, kos: 38400, lelaki: 240, wanita: 360, usim: 540, luar: 60, tertinggi: 8, pnp: 412, pelaksana: 180 },
+          { id: 5, group: 'ptj', name: 'Fakulti Sains dan Teknologi (FST)', kursus: 31, kos: 72150, lelaki: 420, wanita: 480, usim: 850, luar: 50, tertinggi: 10, pnp: 590, pelaksana: 300 },
+          { id: 6, group: 'ptj', name: 'Jabatan Bendahari', kursus: 14, kos: 29800, lelaki: 110, wanita: 190, usim: 295, luar: 5, tertinggi: 5, pnp: 85, pelaksana: 210 },
+          { id: 7, group: 'ptj', name: 'Perpustakaan USIM', kursus: 12, kos: 18500, lelaki: 95, wanita: 165, usim: 240, luar: 20, tertinggi: 3, pnp: 72, pelaksana: 185 }
+        ],
+        perbandinganHist: {
+          1: { k2025: 42, kos2025: 118000, p2025: 1480, k2024: 38, kos2024: 105000, p2024: 1320 },
+          2: { k2025: 25, kos2025: 59000, p2025: 720, k2024: 22, kos2024: 51000, p2024: 640 },
+          3: { k2025: 21, kos2025: 52000, p2025: 540, k2024: 18, kos2024: 44000, p2024: 470 },
+          4: { k2025: 24, kos2025: 41000, p2025: 620, k2024: 20, kos2024: 36500, p2024: 510 },
+          5: { k2025: 29, kos2025: 68000, p2025: 840, k2024: 26, kos2024: 60200, p2024: 750 },
+          6: { k2025: 15, kos2025: 32000, p2025: 310, k2024: 13, kos2024: 28000, p2024: 270 },
+          7: { k2025: 10, kos2025: 15000, p2025: 220, k2024: 11, kos2024: 17500, p2024: 245 }
+        },
+        kompetensi: [
+          { id: 1, ptj: 'Jabatan Pendaftar', nama: 'Bengkel Kepimpinan & Tadbir Urus Strategik', kompetensi: 'Kepimpinan & Pengurusan', tempat: 'Dewan Senat, Canselori USIM', tarikh: '2026-02-18', penyertaan: 45, anjuran: 'Dalaman USIM', kos: 12500 },
+          { id: 2, ptj: 'SDEC', nama: 'Kursus Analitik Data & Automasi Google Workspace', kompetensi: 'Teknologi Digital & ICT', tempat: 'Makmal Komputer SDEC', tarikh: '2026-03-10', penyertaan: 35, anjuran: 'Dalaman USIM', kos: 8900 },
+          { id: 3, ptj: 'Jabatan Bendahari', nama: 'Kepatuhan Audit & Pengurusan Perolehan Kerajaan', kompetensi: 'Kewangan & Perolehan', tempat: 'Hotel Bangi Resort', tarikh: '2026-04-22', penyertaan: 20, anjuran: 'Luar USIM', kos: 18400 },
+          { id: 4, ptj: 'CCTL', nama: 'Rekabentuk Kurikulum Berasaskan AI untuk Pensyarah', kompetensi: 'Pedagogi & Pengajaran', tempat: 'Dalam Talian (Microsoft Teams)', tarikh: '2026-05-14', penyertaan: 120, anjuran: 'Dalaman USIM', kos: 4500 }
+        ],
+        sangkutan: [
+          { id: 1, noStaf: 'U1234', nama: 'Ahmad Faiz bin Ramli', jawatan: 'Pegawai Tadbir (N9)', ptj: 'Jabatan Pendaftar', agensi: 'Kementerian Pendidikan Tinggi (KPT)', tarikh: '01/04/2026 - 30/06/2026', tarikhPemantau: '15/05/2026', peruntukanPendaftar: 3500, peruntukanPtj: 1200, status: 'Selesai', kodMyTrams: 'MYT-2026-014' },
+          { id: 2, noStaf: 'U2456', nama: 'Nurul Huda binti Ismail', jawatan: 'Pegawai Teknologi Maklumat (F9)', ptj: 'SDEC', agensi: 'Unit Pemodenan Tadbiran (MAMPU)', tarikh: '01/07/2026 - 31/08/2026', tarikhPemantau: '28/07/2026', peruntukanPendaftar: 2800, peruntukanPtj: 800, status: 'Dalam Proses', kodMyTrams: 'MYT-2026-029' },
+          { id: 3, noStaf: 'U3110', nama: 'Mohd Azri bin Hashim', jawatan: 'Penolong Pegawai Kewangan (W5)', ptj: 'Jabatan Bendahari', agensi: 'Jabatan Akauntan Negara (JANM)', tarikh: '15/09/2026 - 15/11/2026', tarikhPemantau: '20/10/2026', peruntukanPendaftar: 2000, peruntukanPtj: 500, status: 'Belum Hantar', kodMyTrams: 'MYT-2026-041' }
+        ],
+        summarySangkutan: [
+          { tahun: 2020, pnpL: 1, pnpP: 2, pelL: 1, pelP: 1, luarL: 0, luarP: 0, dalamL: 2, dalamP: 3, catatan: 'PKP - Terhad dalam negara' },
+          { tahun: 2021, pnpL: 2, pnpP: 1, pelL: 0, pelP: 2, luarL: 0, luarP: 0, dalamL: 2, dalamP: 3, catatan: 'Pelaksanaan hibrid' },
+          { tahun: 2022, pnpL: 3, pnpP: 4, pelL: 2, pelP: 2, luarL: 1, luarP: 1, dalamL: 4, dalamP: 5, catatan: '' },
+          { tahun: 2023, pnpL: 4, pnpP: 5, pelL: 2, pelP: 3, luarL: 2, luarP: 1, dalamL: 4, dalamP: 7, catatan: '' },
+          { tahun: 2024, pnpL: 5, pnpP: 4, pelL: 3, pelP: 2, luarL: 2, luarP: 2, dalamL: 6, dalamP: 4, catatan: '' },
+          { tahun: 2025, pnpL: 4, pnpP: 6, pelL: 2, pelP: 4, luarL: 1, luarP: 2, dalamL: 5, dalamP: 8, catatan: '' },
+          { tahun: 2026, pnpL: 2, pnpP: 1, pelL: 1, pelP: 0, luarL: 0, luarP: 0, dalamL: 3, dalamP: 1, catatan: 'Kemaskini semasa 2026' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.latihan)) return parsed;
+        }
+      } catch (e) {
+        console.warn('Gagal membaca localStorage:', e);
+      }
+      return getDefaultState();
+    }
+
+    let state = loadState();
+    let charts = {};
+    let confirmCallback = null;
+    let autoSaveTimer = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Gagal menyimpan localStorage:', e);
+      }
+      // Auto-simpan ke Google Sheet setiap kali ada perubahan data
+      scheduleAutoSaveToSheet();
+    }
+
+    function scheduleAutoSaveToSheet() {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        if (typeof saveAllToNewSheet === 'function') {
+          saveAllToNewSheet(true);
+        }
+      }, 1200);
+    }
+
+    // =========================================================================
+    // HELPERS: FORMAT, ESCAPE, TOAST, NAVIGATION
+    // =========================================================================
+    const fmtNum = (n) => (Number(n) || 0).toLocaleString('en-MY');
+    const fmtRM = (n) => 'RM ' + (Number(n) || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-msg');
+      text.textContent = msg;
+      icon.textContent = isError ? '!' : '✓';
+      icon.className = isError ? 'text-rose-400 font-bold' : 'text-emerald-400 font-bold';
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    const VIEW_META = {
+      'dashboard': ['Dashboard Utama', 'Ringkasan eksekutif pelaksanaan kursus, latihan & sangkutan USIM 2026'],
+      'latihan': ['Laporan Latihan 2026', 'Ringkasan pelaksanaan kursus, latihan & sangkutan mengikut PTJ'],
+      'kompetensi': ['Summary Kompetensi', 'Senarai keperluan kursus berdasarkan kompetensi staf cadangan PTJ'],
+      'perbandingan': ['Perbandingan 2024–2026', 'Analisis perbandingan 3 tahun bagi kursus, kos (RM) dan penyertaan'],
+      'sangkutan': ['Program Sangkutan 2026', 'Senarai staf pentadbiran USIM dalam program sangkutan agensi'],
+      'summary-sangkutan': ['Summary Sangkutan', 'Rekap program sangkutan staf mengikut tahun (2010–2026)']
+    };
+
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('view-' + viewId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewId);
+      });
+
+      const meta = VIEW_META[viewId] || VIEW_META['dashboard'];
+      document.getElementById('page-title').textContent = meta[0];
+      document.getElementById('page-subtitle').textContent = meta[1];
+
+      toggleSidebar(false);
+      if (viewId === 'dashboard') renderDashboard();
+      if (viewId === 'summary-sangkutan') renderSangkutanTrendChart();
+    }
+
+    // =========================================================================
+    // 1. DASHBOARD & CHARTS
+    // =========================================================================
+    function calcLatihanTotals(list) {
+      return list.reduce((acc, r) => {
+        const l = Number(r.lelaki) || 0;
+        const w = Number(r.wanita) || 0;
+        const usim = Number(r.usim) || 0;
+        const luar = Number(r.luar) || 0;
+        const penyertaan = usim + luar;
+        acc.kursus += Number(r.kursus) || 0;
+        acc.kos += Number(r.kos) || 0;
+        acc.lelaki += l;
+        acc.wanita += w;
+        acc.usim += usim;
+        acc.luar += luar;
+        acc.tertinggi += Number(r.tertinggi) || 0;
+        acc.pnp += Number(r.pnp) || 0;
+        acc.pelaksana += Number(r.pelaksana) || 0;
+        acc.penyertaan += penyertaan;
+        return acc;
+      }, { kursus: 0, kos: 0, lelaki: 0, wanita: 0, usim: 0, luar: 0, tertinggi: 0, pnp: 0, pelaksana: 0, penyertaan: 0 });
+    }
+
+    function renderDashboard() {
+      const utamaList = state.latihan.filter(r => r.group === 'utama');
+      const ptjList = state.latihan.filter(r => r.group !== 'utama');
+      const tot = calcLatihanTotals(state.latihan);
+
+      document.getElementById('kpi-ptj').textContent = fmtNum(state.latihan.length);
+      document.getElementById('kpi-ptj-sub').textContent = `Utama: ${utamaList.length} | PTJ: ${ptjList.length}`;
+      document.getElementById('kpi-kursus').textContent = fmtNum(tot.kursus);
+      document.getElementById('kpi-kos').textContent = fmtRM(tot.kos);
+      document.getElementById('kpi-peserta').textContent = fmtNum(tot.penyertaan);
+      document.getElementById('kpi-peserta-sub').textContent = `L: ${fmtNum(tot.lelaki)} | W: ${fmtNum(tot.wanita)}`;
+      document.getElementById('kpi-sangkutan').textContent = fmtNum(state.sangkutan.length);
+
+      let k2024 = 0, kos2024 = 0, k2025 = 0, kos2025 = 0;
+      state.latihan.forEach(r => {
+        const h = state.perbandinganHist[r.id] || {};
+        k2024 += Number(h.k2024) || 0;
+        kos2024 += Number(h.kos2024) || 0;
+        k2025 += Number(h.k2025) || 0;
+        kos2025 += Number(h.kos2025) || 0;
+      });
+
+      renderChart('chart-comparison', 'bar', {
+        labels: ['2024', '2025', '2026'],
+        datasets: [
+          { label: 'Bil. Kursus', data: [k2024, k2025, tot.kursus], backgroundColor: '#0f5132', borderRadius: 6, yAxisID: 'y' },
+          { label: 'Kos (RM Ribu)', data: [kos2024 / 1000, kos2025 / 1000, tot.kos / 1000], backgroundColor: '#d97706', borderRadius: 6, yAxisID: 'y1' }
+        ]
+      }, {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, title: { display: true, text: 'Kursus' } },
+          y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'RM Ribu' } }
+        }
+      });
+
+      renderChart('chart-category', 'bar', {
+        labels: ['Peng. Tertinggi', 'P&P', 'Pelaksana'],
+        datasets: [{
+          label: 'Jumlah Peserta',
+          data: [tot.tertinggi, tot.pnp, tot.pelaksana],
+          backgroundColor: ['#14532d', '#059669', '#f59e0b'],
+          borderRadius: 8
+        }]
+      }, {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      });
+
+      renderChart('chart-gender', 'doughnut', {
+        labels: ['Lelaki', 'Wanita'],
+        datasets: [{ data: [tot.lelaki, tot.wanita], backgroundColor: ['#0f5132', '#f59e0b'], borderWidth: 2, borderColor: '#fff' }]
+      }, { responsive: true, maintainAspectRatio: false, cutout: '62%' });
+
+      renderChart('chart-origin', 'pie', {
+        labels: ['Peserta USIM', 'Peserta Luar'],
+        datasets: [{ data: [tot.usim, tot.luar], backgroundColor: ['#059669', '#3b82f6'], borderWidth: 2, borderColor: '#fff' }]
+      }, { responsive: true, maintainAspectRatio: false });
+    }
+
+    function renderChart(canvasId, type, data, options) {
+      const ctx = document.getElementById(canvasId);
+      if (!ctx || typeof Chart === 'undefined') return;
+      if (charts[canvasId]) charts[canvasId].destroy();
+      charts[canvasId] = new Chart(ctx, { type, data, options });
+    }
+
+    // =========================================================================
+    // 2. LAPORAN LATIHAN 2026
+    // =========================================================================
+    function renderLatihan() {
+      const tbody = document.getElementById('tbody-latihan');
+      const utama = state.latihan.filter(r => r.group === 'utama');
+      const ptj = state.latihan.filter(r => r.group !== 'utama');
+
+      const buildRows = (list, label, bgClass) => {
+        if (list.length === 0) {
+          return `<tr class="bg-slate-100 font-bold text-slate-700"><td colspan="13" class="px-3 py-2">${label} (Tiada Rekod)</td></tr>`;
+        }
+        let html = `<tr class="bg-slate-100 font-bold text-usim-900"><td colspan="13" class="px-3 py-2">${label}</td></tr>`;
+        list.forEach((r, idx) => {
+          const usimVal = Number(r.usim) || 0;
+          const luarVal = Number(r.luar) || 0;
+          const totalP = usimVal + luarVal;
+          html += `
+            <tr class="hover:bg-emerald-50/40 transition">
+              <td class="px-3 py-2 text-center text-slate-500">${idx + 1}</td>
+              <td class="px-3 py-2 font-medium text-slate-800 whitespace-normal min-w-[210px]">${esc(r.name)}</td>
+              <td class="px-3 py-2 text-right">${fmtNum(r.kursus)}</td>
+              <td class="px-3 py-2 text-right">${fmtRM(r.kos)}</td>
+              <td class="px-3 py-2 text-right">${fmtNum(r.lelaki)}</td>
+              <td class="px-3 py-2 text-right">${fmtNum(r.wanita)}</td>
+              <td class="px-3 py-2 text-right">${fmtNum(usimVal)}</td>
+              <td class="px-3 py-2 text-right">${fmtNum(luarVal)}</td>
+              <td class="px-3 py-2 text-right">${fmtNum(r.tertinggi)}</td>
+              <td class="px-3 py-2 text-right">${fmtNum(r.pnp)}</td>
+              <td class="px-3 py-2 text-right">${fmtNum(r.pelaksana)}</td>
+              <td class="px-3 py-2 text-right font-bold bg-slate-50 text-usim-900">${fmtNum(totalP)}</td>
+              <td class="px-3 py-2 text-center no-print">
+                <button onclick="openLatihanModal(${r.id})" class="text-blue-600 hover:underline mr-2 font-medium">Sunting</button>
+                <button onclick="deleteLatihan(${r.id})" class="text-rose-600 hover:underline font-medium">Padam</button>
+              </td>
+            </tr>`;
+        });
+        const sub = calcLatihanTotals(list);
+        html += `
+          <tr class="${bgClass} font-bold text-slate-900 border-t border-slate-300">
+            <td colspan="2" class="px-3 py-2 text-right">Subtotal ${label}</td>
+            <td class="px-3 py-2 text-right">${fmtNum(sub.kursus)}</td>
+            <td class="px-3 py-2 text-right">${fmtRM(sub.kos)}</td>
+            <td class="px-3 py-2 text-right">${fmtNum(sub.lelaki)}</td>
+            <td class="px-3 py-2 text-right">${fmtNum(sub.wanita)}</td>
+            <td class="px-3 py-2 text-right">${fmtNum(sub.usim)}</td>
+            <td class="px-3 py-2 text-right">${fmtNum(sub.luar)}</td>
+            <td class="px-3 py-2 text-right">${fmtNum(sub.tertinggi)}</td>
+            <td class="px-3 py-2 text-right">${fmtNum(sub.pnp)}</td>
+            <td class="px-3 py-2 text-right">${fmtNum(sub.pelaksana)}</td>
+            <td class="px-3 py-2 text-right bg-emerald-100/70 text-usim-900">${fmtNum(sub.penyertaan)}</td>
+            <td class="no-print"></td>
+          </tr>`;
+        return html;
+      };
+
+      const grand = calcLatihanTotals(state.latihan);
+      tbody.innerHTML =
+        buildRows(utama, 'Pusat Tanggungjawab Latihan Utama', 'bg-amber-50/70') +
+        buildRows(ptj, 'Pusat Tanggungjawab (PTJ)', 'bg-slate-50') +
+        `<tr class="bg-usim-900 text-white font-extrabold border-t-2 border-amber-500">
+          <td colspan="2" class="px-3 py-3 text-right uppercase">Jumlah Besar 2026</td>
+          <td class="px-3 py-3 text-right">${fmtNum(grand.kursus)}</td>
+          <td class="px-3 py-3 text-right">${fmtRM(grand.kos)}</td>
+          <td class="px-3 py-3 text-right">${fmtNum(grand.lelaki)}</td>
+          <td class="px-3 py-3 text-right">${fmtNum(grand.wanita)}</td>
+          <td class="px-3 py-3 text-right">${fmtNum(grand.usim)}</td>
+          <td class="px-3 py-3 text-right">${fmtNum(grand.luar)}</td>
+          <td class="px-3 py-3 text-right">${fmtNum(grand.tertinggi)}</td>
+          <td class="px-3 py-3 text-right">${fmtNum(grand.pnp)}</td>
+          <td class="px-3 py-3 text-right">${fmtNum(grand.pelaksana)}</td>
+          <td class="px-3 py-3 text-right bg-usim-950 text-amber-300">${fmtNum(grand.penyertaan)}</td>
+          <td class="no-print"></td>
+        </tr>`;
+    }
+
+    function openLatihanModal(id = null) {
+      const rec = id ? state.latihan.find(r => r.id === id) : { group: 'ptj', name: '', kursus: 0, kos: 0, lelaki: 0, wanita: 0, usim: 0, luar: 0, tertinggi: 0, pnp: 0, pelaksana: 0 };
+      const initJum = (Number(rec.usim) || 0) + (Number(rec.luar) || 0);
+      const form = document.getElementById('modal-form');
+      document.getElementById('modal-title').textContent = id ? 'Sunting Rekod PTJ' : 'Tambah Rekod PTJ';
+      form.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kumpulan PTJ</label>
+            <select name="group" id="latihan-group-select" onchange="document.getElementById('latihan-ptj-select').innerHTML = buildPtjOptions('', this.value);" class="w-full px-3 py-2 border rounded-lg bg-white">
+              <option value="utama" ${rec.group === 'utama' ? 'selected' : ''}>PTJ Latihan Utama</option>
+              <option value="ptj" ${rec.group !== 'utama' ? 'selected' : ''}>Pusat Tanggungjawab (PTJ)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nama Pusat Tanggungjawab</label>
+            <select name="name" id="latihan-ptj-select" required class="w-full px-3 py-2 border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-usim-600">
+              ${buildPtjOptions(rec.name, rec.group === 'utama' ? 'utama' : 'ptj')}
+            </select>
+          </div>
+          <div><label class="block font-semibold mb-1">Kursus Dilaksanakan</label><input type="number" min="0" name="kursus" value="${rec.kursus}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Kos (RM)</label><input type="number" min="0" step="0.01" name="kos" value="${rec.kos}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Peserta Lelaki</label><input type="number" min="0" name="lelaki" value="${rec.lelaki}" oninput="recalcLatihanModal()" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Peserta Wanita</label><input type="number" min="0" name="wanita" value="${rec.wanita}" oninput="recalcLatihanModal()" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Peserta USIM</label><input type="number" min="0" name="usim" value="${rec.usim}" oninput="recalcLatihanModal()" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Peserta Luar</label><input type="number" min="0" name="luar" value="${rec.luar}" oninput="recalcLatihanModal()" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Pengurusan Tertinggi</label><input type="number" min="0" name="tertinggi" value="${rec.tertinggi}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">P&amp;P</label><input type="number" min="0" name="pnp" value="${rec.pnp}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Pelaksana</label><input type="number" min="0" name="pelaksana" value="${rec.pelaksana}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div>
+            <label class="block font-semibold mb-1 text-usim-900">Jum. Penyertaan (Auto: USIM + Luar)</label>
+            <input type="number" id="modal-jum" value="${initJum}" readonly class="w-full px-3 py-2 border rounded-lg bg-emerald-50 text-usim-900 font-bold cursor-not-allowed" />
+            <p id="modal-jum-warn" class="text-[10px] mt-1 text-rose-600 font-semibold hidden"></p>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border text-slate-700">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-usim-800 text-white font-semibold">Simpan</button>
+        </div>`;
+      window.recalcLatihanModal = () => {
+        const u = Number(form.usim.value) || 0;
+        const lr = Number(form.luar.value) || 0;
+        const l = Number(form.lelaki.value) || 0;
+        const w = Number(form.wanita.value) || 0;
+        const jumAsal = u + lr;
+        const jumJantina = l + w;
+        document.getElementById('modal-jum').value = jumAsal;
+
+        const warnEl = document.getElementById('modal-jum-warn');
+        if (jumJantina > 0 && jumJantina !== jumAsal) {
+          warnEl.textContent = `⚠ Tidak sama: USIM + Luar (${jumAsal}) ≠ Lelaki + Wanita (${jumJantina})`;
+          warnEl.classList.remove('hidden');
+        } else {
+          warnEl.classList.add('hidden');
+        }
+      };
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const lelaki = Number(fd.get('lelaki')) || 0;
+        const wanita = Number(fd.get('wanita')) || 0;
+        const usim = Number(fd.get('usim')) || 0;
+        const luar = Number(fd.get('luar')) || 0;
+        const jumAsal = usim + luar;
+        const jumJantina = lelaki + wanita;
+
+        // Semak jika Lelaki atau Wanita mempunyai nilai (> 0)
+        if (jumJantina > 0 && jumJantina !== jumAsal) {
+          openConfirm(
+            'Nilai Tidak Sama!',
+            `Jumlah USIM + Luar (${fmtNum(jumAsal)}) tidak sama dengan Jumlah Lelaki + Wanita (${fmtNum(jumJantina)}). Sila betulkan nilai terlebih dahulu sebelum menyimpan.`,
+            () => {}
+          );
+          return;
+        }
+
+        const obj = {
+          id: id || Date.now(),
+          group: fd.get('group'),
+          name: fd.get('name').trim(),
+          kursus: Number(fd.get('kursus')) || 0,
+          kos: Number(fd.get('kos')) || 0,
+          lelaki: lelaki,
+          wanita: wanita,
+          usim: usim,
+          luar: luar,
+          tertinggi: Number(fd.get('tertinggi')) || 0,
+          pnp: Number(fd.get('pnp')) || 0,
+          pelaksana: Number(fd.get('pelaksana')) || 0
+        };
+        if (id) {
+          const i = state.latihan.findIndex(r => r.id === id);
+          if (i >= 0) state.latihan[i] = obj;
+        } else {
+          state.latihan.push(obj);
+        }
+        saveState();
+        closeModal();
+        renderAll();
+        showToast('Rekod PTJ berjaya disimpan.');
+      };
+      openModal();
+    }
+
+    function deleteLatihan(id) {
+      openConfirm('Padam Rekod PTJ', 'Adakah anda pasti mahu memadam rekod PTJ ini?', () => {
+        state.latihan = state.latihan.filter(r => r.id !== id);
+        delete state.perbandinganHist[id];
+        saveState();
+        renderAll();
+        showToast('Rekod PTJ telah dipadam.');
+      });
+    }
+
+    // =========================================================================
+    // 3. SUMMARY KOMPETENSI
+    // =========================================================================
+    function renderKompetensi() {
+      const search = (document.getElementById('komp-search').value || '').toLowerCase();
+      const ptjSel = document.getElementById('komp-filter-ptj');
+      const prevPtj = ptjSel.value;
+      const ptjs = [...new Set(state.kompetensi.map(r => r.ptj))].sort();
+      ptjSel.innerHTML = `<option value="">Semua PTJ</option>` + ptjs.map(p => `<option value="${esc(p)}" ${p === prevPtj ? 'selected' : ''}>${esc(p)}</option>`).join('');
+      const anjuranFilter = document.getElementById('komp-filter-anjuran').value;
+
+      const filtered = state.kompetensi.filter(r => {
+        const matchSearch = !search || `${r.ptj} ${r.nama} ${r.kompetensi} ${r.tempat}`.toLowerCase().includes(search);
+        const matchPtj = !prevPtj || r.ptj === prevPtj;
+        const matchAnj = !anjuranFilter || r.anjuran === anjuranFilter;
+        return matchSearch && matchPtj && matchAnj;
+      });
+
+      let totPeserta = 0, totKos = 0;
+      const tbody = document.getElementById('tbody-kompetensi');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-8 text-center text-slate-400">Tiada program kompetensi dijumpai.</td></tr>`;
+      } else {
+        // Kumpulkan & susun program mengikut nama PTJ
+        const groups = new Map();
+        filtered.forEach(r => {
+          const key = String(r.ptj || '').trim() || 'Lain-lain PTJ';
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(r);
+        });
+
+        const sortedPtjNames = [...groups.keys()].sort((a, b) => a.localeCompare(b, 'ms'));
+        let html = '';
+
+        sortedPtjNames.forEach((ptjName, groupIdx) => {
+          const items = groups.get(ptjName);
+          const rowspan = items.length;
+          const groupTotalKos = items.reduce((sum, item) => sum + (Number(item.kos) || 0), 0);
+
+          items.forEach((r, itemIdx) => {
+            const kos = Number(r.kos) || 0;
+            totPeserta += Number(r.penyertaan) || 0;
+            totKos += kos;
+
+            html += `<tr class="hover:bg-emerald-50/40 ${itemIdx === 0 ? 'border-t-2 border-slate-200' : ''}">`;
+            if (itemIdx === 0) {
+              html += `
+                <td rowspan="${rowspan}" class="px-3 py-2 text-center text-slate-600 font-semibold align-middle border-r border-slate-100 bg-white">${groupIdx + 1}</td>
+                <td rowspan="${rowspan}" class="px-3 py-2 font-semibold text-slate-800 align-middle border-r border-slate-100 bg-white">${esc(ptjName)}</td>`;
+            }
+            html += `
+              <td class="px-3 py-2 text-slate-800">${esc(r.nama)}</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-usim-800 text-[10px] font-semibold">${esc(r.kompetensi)}</span></td>
+              <td class="px-3 py-2">${esc(r.tempat)}</td>
+              <td class="px-3 py-2 whitespace-nowrap">${esc(r.tarikh)}</td>
+              <td class="px-3 py-2 text-right">${fmtNum(r.penyertaan)}</td>
+              <td class="px-3 py-2 whitespace-nowrap">${esc(r.anjuran)}</td>
+              <td class="px-3 py-2 text-right whitespace-nowrap">${fmtRM(kos)}</td>`;
+            if (itemIdx === 0) {
+              html += `<td rowspan="${rowspan}" class="px-3 py-2 text-right font-bold bg-slate-50 text-usim-900 whitespace-nowrap align-middle border-l border-slate-200">${fmtRM(groupTotalKos)}</td>`;
+            }
+            html += `
+              <td class="px-3 py-2 text-center whitespace-nowrap no-print">
+                <button onclick="openKompetensiModal(${r.id})" class="text-blue-600 hover:underline mr-2 font-medium">Sunting</button>
+                <button onclick="deleteKompetensi(${r.id})" class="text-rose-600 hover:underline font-medium">Padam</button>
+              </td>
+            </tr>`;
+          });
+        });
+
+        tbody.innerHTML = html;
+      }
+
+      document.getElementById('tfoot-kompetensi').innerHTML = `
+        <tr>
+          <td colspan="6" class="px-3 py-3 text-right uppercase">Jumlah Keseluruhan (${filtered.length} Program)</td>
+          <td class="px-3 py-3 text-right">${fmtNum(totPeserta)}</td>
+          <td></td>
+          <td class="px-3 py-3 text-right whitespace-nowrap">${fmtRM(totKos)}</td>
+          <td class="px-3 py-3 text-right whitespace-nowrap bg-emerald-100">${fmtRM(totKos)}</td>
+          <td class="no-print"></td>
+        </tr>`;
+    }
+
+    function openKompetensiModal(id = null) {
+      const rec = id ? state.kompetensi.find(r => r.id === id) : { ptj: '', nama: '', kompetensi: '', tempat: '', tarikh: '', penyertaan: 0, anjuran: 'Dalaman USIM', kos: 0 };
+      const form = document.getElementById('modal-form');
+      document.getElementById('modal-title').textContent = id ? 'Sunting Program Kompetensi' : 'Tambah Program Kompetensi';
+      form.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">PTJ</label>
+            <select name="ptj" required class="w-full px-3 py-2 border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-usim-600">
+              ${buildPtjOptions(rec.ptj)}
+            </select>
+          </div>
+          <div><label class="block font-semibold mb-1">Kompetensi Fungsian</label><input name="kompetensi" required value="${esc(rec.kompetensi)}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div class="sm:col-span-2"><label class="block font-semibold mb-1">Nama Program / Kursus / Latihan</label><input name="nama" required value="${esc(rec.nama)}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Tempat / Platform</label><input name="tempat" value="${esc(rec.tempat)}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Tarikh</label><input type="date" name="tarikh" value="${esc(rec.tarikh)}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Jumlah Penyertaan Staf</label><input type="number" min="0" name="penyertaan" value="${rec.penyertaan}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div>
+            <label class="block font-semibold mb-1">Anjuran</label>
+            <select name="anjuran" class="w-full px-3 py-2 border rounded-lg bg-white">
+              <option value="Dalaman USIM" ${rec.anjuran === 'Dalaman USIM' ? 'selected' : ''}>Dalaman USIM</option>
+              <option value="Luar USIM" ${rec.anjuran === 'Luar USIM' ? 'selected' : ''}>Luar USIM</option>
+            </select>
+          </div>
+          <div><label class="block font-semibold mb-1">Kos Program (RM)</label><input type="number" min="0" step="0.01" name="kos" value="${rec.kos}" class="w-full px-3 py-2 border rounded-lg" /></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border text-slate-700">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-usim-800 text-white font-semibold">Simpan</button>
+        </div>`;
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const obj = {
+          id: id || Date.now(),
+          ptj: fd.get('ptj').trim(),
+          nama: fd.get('nama').trim(),
+          kompetensi: fd.get('kompetensi').trim(),
+          tempat: fd.get('tempat').trim(),
+          tarikh: fd.get('tarikh'),
+          penyertaan: Number(fd.get('penyertaan')) || 0,
+          anjuran: fd.get('anjuran'),
+          kos: Number(fd.get('kos')) || 0
+        };
+        if (id) {
+          const i = state.kompetensi.findIndex(r => r.id === id);
+          if (i >= 0) state.kompetensi[i] = obj;
+        } else {
+          state.kompetensi.push(obj);
+        }
+        saveState();
+        closeModal();
+        renderAll();
+        showToast('Program kompetensi disimpan.');
+      };
+      openModal();
+    }
+
+    function deleteKompetensi(id) {
+      openConfirm('Padam Program', 'Adakah anda pasti mahu memadam program kompetensi ini?', () => {
+        state.kompetensi = state.kompetensi.filter(r => r.id !== id);
+        saveState();
+        renderAll();
+        showToast('Program kompetensi telah dipadam.');
+      });
+    }
+
+    // =========================================================================
+    // 4. PERBANDINGAN 2024-2026
+    // =========================================================================
+    function updateHist(id, field, val) {
+      if (!state.perbandinganHist[id]) state.perbandinganHist[id] = { k2025: 0, kos2025: 0, p2025: 0, k2024: 0, kos2024: 0, p2024: 0 };
+      state.perbandinganHist[id][field] = Number(val) || 0;
+      saveState();
+      renderPerbandingan();
+      renderDashboard();
+    }
+
+    function renderPerbandingan() {
+      const tbody = document.getElementById('tbody-perbandingan');
+      let t = { k26: 0, kos26: 0, p26: 0, k25: 0, kos25: 0, p25: 0, k24: 0, kos24: 0, p24: 0 };
+
+      const rows = state.latihan.map((r, i) => {
+        const h = state.perbandinganHist[r.id] || { k2025: 0, kos2025: 0, p2025: 0, k2024: 0, kos2024: 0, p2024: 0 };
+        const p26 = (Number(r.usim) || 0) + (Number(r.luar) || 0);
+        t.k26 += Number(r.kursus) || 0; t.kos26 += Number(r.kos) || 0; t.p26 += p26;
+        t.k25 += Number(h.k2025) || 0; t.kos25 += Number(h.kos2025) || 0; t.p25 += Number(h.p2025) || 0;
+        t.k24 += Number(h.k2024) || 0; t.kos24 += Number(h.kos2024) || 0; t.p24 += Number(h.p2024) || 0;
+
+        let badge = `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px]">Tiada Data 2025</span>`;
+        if (h.k2025 > 0) {
+          const pct = ((r.kursus - h.k2025) / h.k2025) * 100;
+          if (pct >= 0) badge = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-semibold">▲ +${pct.toFixed(0)}%</span>`;
+          else if (pct > -50) badge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-semibold">▼ ${pct.toFixed(0)}%</span>`;
+          else badge = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-semibold">▼ ${pct.toFixed(0)}% (&gt;50%)</span>`;
+        }
+
+        const inp = (field, val, w = 'w-14') => `<input type="number" min="0" value="${val}" onchange="updateHist(${r.id}, '${field}', this.value)" class="${w} text-right px-1.5 py-0.5 border border-slate-200 rounded bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-usim-600" />`;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 text-center text-slate-500 border-r border-slate-100">${i + 1}</td>
+            <td class="px-3 py-2 font-medium whitespace-normal min-w-[200px] border-r border-slate-100">${esc(r.name)}</td>
+            <td class="px-2 py-2 text-right font-semibold text-usim-900">${fmtNum(r.kursus)}</td>
+            <td class="px-2 py-2 text-right font-semibold text-usim-900">${fmtRM(r.kos)}</td>
+            <td class="px-2 py-2 text-right font-semibold text-usim-900 border-r border-slate-200">${fmtNum(p26)}</td>
+            <td class="px-2 py-2 text-right">${inp('k2025', h.k2025)}</td>
+            <td class="px-2 py-2 text-right">${inp('kos2025', h.kos2025, 'w-20')}</td>
+            <td class="px-2 py-2 text-right border-r border-slate-200">${inp('p2025', h.p2025)}</td>
+            <td class="px-2 py-2 text-right">${inp('k2024', h.k2024)}</td>
+            <td class="px-2 py-2 text-right">${inp('kos2024', h.kos2024, 'w-20')}</td>
+            <td class="px-2 py-2 text-right border-r border-slate-200">${inp('p2024', h.p2024)}</td>
+            <td class="px-3 py-2 text-center">${badge}</td>
+          </tr>`;
+      }).join('');
+
+      tbody.innerHTML = rows + `
+        <tr class="bg-usim-900 text-white font-bold">
+          <td colspan="2" class="px-3 py-3 text-right uppercase border-r border-white/10">Jumlah Keseluruhan</td>
+          <td class="px-2 py-3 text-right">${fmtNum(t.k26)}</td>
+          <td class="px-2 py-3 text-right">${fmtRM(t.kos26)}</td>
+          <td class="px-2 py-3 text-right border-r border-white/10">${fmtNum(t.p26)}</td>
+          <td class="px-2 py-3 text-right">${fmtNum(t.k25)}</td>
+          <td class="px-2 py-3 text-right">${fmtRM(t.kos25)}</td>
+          <td class="px-2 py-3 text-right border-r border-white/10">${fmtNum(t.p25)}</td>
+          <td class="px-2 py-3 text-right">${fmtNum(t.k24)}</td>
+          <td class="px-2 py-3 text-right">${fmtRM(t.kos24)}</td>
+          <td class="px-2 py-3 text-right border-r border-white/10">${fmtNum(t.p24)}</td>
+          <td></td>
+        </tr>`;
+    }
+
+    // =========================================================================
+    // 5. PROGRAM SANGKUTAN 2026
+    // =========================================================================
+    function renderSangkutan() {
+      const search = (document.getElementById('sang-search').value || '').toLowerCase();
+      const statusF = document.getElementById('sang-filter-status').value;
+      const filtered = state.sangkutan.filter(r => {
+        const ms = !search || `${r.noStaf} ${r.nama} ${r.ptj} ${r.agensi}`.toLowerCase().includes(search);
+        const mst = !statusF || r.status === statusF;
+        return ms && mst;
+      });
+      const tbody = document.getElementById('tbody-sangkutan');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="13" class="px-4 py-8 text-center text-slate-400">Tiada rekod sangkutan dijumpai.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map((r, i) => {
+        const badgeCls = r.status === 'Selesai' ? 'bg-emerald-100 text-emerald-800' : r.status === 'Dalam Proses' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800';
+        return `
+          <tr class="hover:bg-emerald-50/40">
+            <td class="px-3 py-2 text-center text-slate-500">${i + 1}</td>
+            <td class="px-3 py-2 font-mono font-semibold">${esc(r.noStaf)}</td>
+            <td class="px-3 py-2 font-medium text-slate-800">${esc(r.nama)}</td>
+            <td class="px-3 py-2">${esc(r.jawatan)}</td>
+            <td class="px-3 py-2">${esc(r.ptj)}</td>
+            <td class="px-3 py-2">${esc(r.agensi)}</td>
+            <td class="px-3 py-2">${esc(r.tarikh)}</td>
+            <td class="px-3 py-2">${esc(r.tarikhPemantau)}</td>
+            <td class="px-3 py-2 text-right">${fmtRM(r.peruntukanPendaftar)}</td>
+            <td class="px-3 py-2 text-right">${fmtRM(r.peruntukanPtj)}</td>
+            <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeCls}">${esc(r.status)}</span></td>
+            <td class="px-3 py-2 font-mono text-[11px]">${esc(r.kodMyTrams)}</td>
+            <td class="px-3 py-2 text-center no-print">
+              <button onclick="openSangkutanModal(${r.id})" class="text-blue-600 hover:underline mr-2 font-medium">Sunting</button>
+              <button onclick="deleteSangkutan(${r.id})" class="text-rose-600 hover:underline font-medium">Padam</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function openSangkutanModal(id = null) {
+      const rec = id ? state.sangkutan.find(r => r.id === id) : { noStaf: '', nama: '', jawatan: '', ptj: '', agensi: '', tarikh: '', tarikhPemantau: '', peruntukanPendaftar: 0, peruntukanPtj: 0, status: 'Dalam Proses', kodMyTrams: '' };
+      const form = document.getElementById('modal-form');
+      document.getElementById('modal-title').textContent = id ? 'Sunting Rekod Sangkutan' : 'Tambah Rekod Sangkutan';
+      form.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block font-semibold mb-1">No. Staf</label><input name="noStaf" required value="${esc(rec.noStaf)}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Nama Penuh</label><input name="nama" required value="${esc(rec.nama)}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Jawatan / Gelaran</label><input name="jawatan" value="${esc(rec.jawatan)}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div>
+            <label class="block font-semibold mb-1">PTJ</label>
+            <select name="ptj" required class="w-full px-3 py-2 border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-usim-600">
+              ${buildPtjOptions(rec.ptj)}
+            </select>
+          </div>
+          <div class="sm:col-span-2"><label class="block font-semibold mb-1">Agensi Dipilih</label><input name="agensi" required value="${esc(rec.agensi)}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Tempoh / Tarikh</label><input name="tarikh" value="${esc(rec.tarikh)}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Tarikh Pegawai Pemantau</label><input name="tarikhPemantau" value="${esc(rec.tarikhPemantau)}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Peruntukan Jab. Pendaftar (RM)</label><input type="number" min="0" step="0.01" name="peruntukanPendaftar" value="${rec.peruntukanPendaftar}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Peruntukan PTJ (RM)</label><input type="number" min="0" step="0.01" name="peruntukanPtj" value="${rec.peruntukanPtj}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div>
+            <label class="block font-semibold mb-1">Status Laporan</label>
+            <select name="status" class="w-full px-3 py-2 border rounded-lg bg-white">
+              <option value="Selesai" ${rec.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+              <option value="Dalam Proses" ${rec.status === 'Dalam Proses' ? 'selected' : ''}>Dalam Proses</option>
+              <option value="Belum Hantar" ${rec.status === 'Belum Hantar' ? 'selected' : ''}>Belum Hantar</option>
+            </select>
+          </div>
+          <div><label class="block font-semibold mb-1">Kod MyTrams</label><input name="kodMyTrams" value="${esc(rec.kodMyTrams)}" class="w-full px-3 py-2 border rounded-lg" /></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border text-slate-700">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-usim-800 text-white font-semibold">Simpan</button>
+        </div>`;
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const obj = {
+          id: id || Date.now(),
+          noStaf: fd.get('noStaf').trim(),
+          nama: fd.get('nama').trim(),
+          jawatan: fd.get('jawatan').trim(),
+          ptj: fd.get('ptj').trim(),
+          agensi: fd.get('agensi').trim(),
+          tarikh: fd.get('tarikh').trim(),
+          tarikhPemantau: fd.get('tarikhPemantau').trim(),
+          peruntukanPendaftar: Number(fd.get('peruntukanPendaftar')) || 0,
+          peruntukanPtj: Number(fd.get('peruntukanPtj')) || 0,
+          status: fd.get('status'),
+          kodMyTrams: fd.get('kodMyTrams').trim()
+        };
+        if (id) {
+          const i = state.sangkutan.findIndex(r => r.id === id);
+          if (i >= 0) state.sangkutan[i] = obj;
+        } else {
+          state.sangkutan.push(obj);
+        }
+        saveState();
+        closeModal();
+        renderAll();
+        showToast('Rekod sangkutan disimpan.');
+      };
+      openModal();
+    }
+
+    function deleteSangkutan(id) {
+      openConfirm('Padam Rekod Sangkutan', 'Adakah anda pasti mahu memadam rekod sangkutan ini?', () => {
+        state.sangkutan = state.sangkutan.filter(r => r.id !== id);
+        saveState();
+        renderAll();
+        showToast('Rekod sangkutan dipadam.');
+      });
+    }
+
+    // =========================================================================
+    // 6. SUMMARY SANGKUTAN (2010-2026)
+    // =========================================================================
+    function renderSummarySangkutan() {
+      // Susun automatik mengikut tahun dari lama ke paling terkini (meningkat)
+      state.summarySangkutan.sort((a, b) => (Number(a.tahun) || 0) - (Number(b.tahun) || 0));
+
+      const tbody = document.getElementById('tbody-summary-sangkutan');
+      const tot = { jum: 0, jL: 0, jP: 0, pnpL: 0, pnpP: 0, pelL: 0, pelP: 0, luarL: 0, luarP: 0, dalamL: 0, dalamP: 0 };
+
+      if (state.summarySangkutan.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="14" class="px-4 py-8 text-center text-slate-400">Tiada rekod tahunan sangkutan. Klik "Tambah Barisan" untuk mula.</td></tr>`;
+      } else {
+        tbody.innerHTML = state.summarySangkutan.map(r => {
+          const jL = (Number(r.pnpL) || 0) + (Number(r.pelL) || 0);
+          const jP = (Number(r.pnpP) || 0) + (Number(r.pelP) || 0);
+          const jum = jL + jP;
+          tot.jum += jum; tot.jL += jL; tot.jP += jP;
+          tot.pnpL += Number(r.pnpL) || 0; tot.pnpP += Number(r.pnpP) || 0;
+          tot.pelL += Number(r.pelL) || 0; tot.pelP += Number(r.pelP) || 0;
+          tot.luarL += Number(r.luarL) || 0; tot.luarP += Number(r.luarP) || 0;
+          tot.dalamL += Number(r.dalamL) || 0; tot.dalamP += Number(r.dalamP) || 0;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-bold border-r border-slate-100">${r.tahun}</td>
+              <td class="px-3 py-2 font-bold text-usim-900 border-r border-slate-100">${jum}</td>
+              <td class="px-2 py-2">${jL}</td><td class="px-2 py-2 border-r border-slate-100">${jP}</td>
+              <td class="px-2 py-2">${r.pnpL}</td><td class="px-2 py-2 border-r border-slate-100">${r.pnpP}</td>
+              <td class="px-2 py-2">${r.pelL}</td><td class="px-2 py-2 border-r border-slate-100">${r.pelP}</td>
+              <td class="px-2 py-2">${r.luarL}</td><td class="px-2 py-2 border-r border-slate-100">${r.luarP}</td>
+              <td class="px-2 py-2">${r.dalamL}</td><td class="px-2 py-2 border-r border-slate-100">${r.dalamP}</td>
+              <td class="px-3 py-2 text-left text-slate-600">${esc(r.catatan)}</td>
+              <td class="px-3 py-2 whitespace-nowrap no-print">
+                <button onclick="openSummarySangkutanModal(${r.tahun})" class="text-blue-600 hover:underline mr-2 font-medium">Sunting</button>
+                <button onclick="deleteSummarySangkutan(${r.tahun})" class="text-rose-600 hover:underline font-medium">Padam</button>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      document.getElementById('tfoot-summary-sangkutan').innerHTML = `
+        <tr>
+          <td class="px-3 py-2.5 border-r border-emerald-200">JUMLAH</td>
+          <td class="px-3 py-2.5 border-r border-emerald-200">${tot.jum}</td>
+          <td class="px-2 py-2.5">${tot.jL}</td><td class="px-2 py-2.5 border-r border-emerald-200">${tot.jP}</td>
+          <td class="px-2 py-2.5">${tot.pnpL}</td><td class="px-2 py-2.5 border-r border-emerald-200">${tot.pnpP}</td>
+          <td class="px-2 py-2.5">${tot.pelL}</td><td class="px-2 py-2.5 border-r border-emerald-200">${tot.pelP}</td>
+          <td class="px-2 py-2.5">${tot.luarL}</td><td class="px-2 py-2.5 border-r border-emerald-200">${tot.luarP}</td>
+          <td class="px-2 py-2.5">${tot.dalamL}</td><td class="px-2 py-2.5 border-r border-emerald-200">${tot.dalamP}</td>
+          <td colspan="2"></td>
+        </tr>`;
+
+      renderSangkutanTrendChart();
+    }
+
+    function openSummarySangkutanModal(editTahun = null) {
+      const existing = editTahun !== null ? state.summarySangkutan.find(r => Number(r.tahun) === Number(editTahun)) : null;
+      const rec = existing || { tahun: '', pnpL: 0, pnpP: 0, pelL: 0, pelP: 0, luarL: 0, luarP: 0, dalamL: 0, dalamP: 0, catatan: '' };
+      const form = document.getElementById('modal-form');
+      document.getElementById('modal-title').textContent = existing ? `Sunting Rekod Sangkutan Tahun ${existing.tahun}` : 'Tambah Barisan Tahun Sangkutan';
+      form.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block font-semibold mb-1">Tahun</label>
+            <input type="number" min="2000" max="2100" name="tahun" required value="${esc(rec.tahun)}" placeholder="Contoh: 2019 atau 2027" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div><label class="block font-semibold mb-1">P&amp;P (Lelaki)</label><input type="number" min="0" name="pnpL" value="${rec.pnpL}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">P&amp;P (Perempuan)</label><input type="number" min="0" name="pnpP" value="${rec.pnpP}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Pelaksana (Lelaki)</label><input type="number" min="0" name="pelL" value="${rec.pelL}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Pelaksana (Perempuan)</label><input type="number" min="0" name="pelP" value="${rec.pelP}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Luar Negara (Lelaki)</label><input type="number" min="0" name="luarL" value="${rec.luarL}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Luar Negara (Perempuan)</label><input type="number" min="0" name="luarP" value="${rec.luarP}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Dalam Negara (Lelaki)</label><input type="number" min="0" name="dalamL" value="${rec.dalamL}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Dalam Negara (Perempuan)</label><input type="number" min="0" name="dalamP" value="${rec.dalamP}" class="w-full px-3 py-2 border rounded-lg" /></div>
+          <div class="sm:col-span-2">
+            <label class="block font-semibold mb-1">Catatan</label>
+            <input type="text" name="catatan" value="${esc(rec.catatan)}" placeholder="Catatan tambahan (jika ada)" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border text-slate-700">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-usim-800 text-white font-semibold">Simpan</button>
+        </div>`;
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const newTahun = Number(fd.get('tahun'));
+        if (!newTahun) { showToast('Sila masukkan tahun yang sah.', true); return; }
+
+        const duplicate = state.summarySangkutan.some(r => Number(r.tahun) === newTahun && (existing ? Number(existing.tahun) !== newTahun : true));
+        if (duplicate) {
+          showToast(`Rekod untuk tahun ${newTahun} sudah wujud. Sila sunting baris tersebut.`, true);
+          return;
+        }
+
+        const obj = {
+          tahun: newTahun,
+          pnpL: Number(fd.get('pnpL')) || 0,
+          pnpP: Number(fd.get('pnpP')) || 0,
+          pelL: Number(fd.get('pelL')) || 0,
+          pelP: Number(fd.get('pelP')) || 0,
+          luarL: Number(fd.get('luarL')) || 0,
+          luarP: Number(fd.get('luarP')) || 0,
+          dalamL: Number(fd.get('dalamL')) || 0,
+          dalamP: Number(fd.get('dalamP')) || 0,
+          catatan: fd.get('catatan').trim()
+        };
+
+        if (existing) {
+          const i = state.summarySangkutan.findIndex(r => Number(r.tahun) === Number(existing.tahun));
+          if (i >= 0) state.summarySangkutan[i] = obj;
+        } else {
+          state.summarySangkutan.push(obj);
+        }
+        state.summarySangkutan.sort((a, b) => (Number(a.tahun) || 0) - (Number(b.tahun) || 0));
+        saveState();
+        closeModal();
+        renderSummarySangkutan();
+        showToast(`Rekod sangkutan tahun ${newTahun} berjaya disimpan.`);
+      };
+      openModal();
+    }
+
+    function deleteSummarySangkutan(tahun) {
+      openConfirm('Padam Rekod Tahun', `Adakah anda pasti mahu memadam rekod summary sangkutan bagi tahun ${tahun}?`, () => {
+        state.summarySangkutan = state.summarySangkutan.filter(r => Number(r.tahun) !== Number(tahun));
+        saveState();
+        renderSummarySangkutan();
+        showToast(`Rekod tahun ${tahun} telah dipadam.`);
+      });
+    }
+
+    function renderSangkutanTrendChart() {
+      const labels = state.summarySangkutan.map(r => r.tahun);
+      const totals = state.summarySangkutan.map(r => (Number(r.pnpL) || 0) + (Number(r.pnpP) || 0) + (Number(r.pelL) || 0) + (Number(r.pelP) || 0));
+      renderChart('chart-sangkutan-trend', 'line', {
+        labels,
+        datasets: [{
+          label: 'Jumlah Staf',
+          data: totals,
+          borderColor: '#0f5132',
+          backgroundColor: 'rgba(15, 81, 50, 0.12)',
+          fill: true,
+          tension: 0.35
+        }]
+      }, { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } });
+    }
+
+    // =========================================================================
+    // MODALS, CONFIRMATION & EXPORT CSV
+    // =========================================================================
+    function openModal() {
+      const el = document.getElementById('modal-overlay');
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal() {
+      const el = document.getElementById('modal-overlay');
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function openConfirm(title, msg, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      confirmCallback = onOk;
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        if (confirmCallback) confirmCallback();
+        closeConfirm();
+      };
+      const el = document.getElementById('confirm-overlay');
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeConfirm() {
+      const el = document.getElementById('confirm-overlay');
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    function openConfirmReset(mode) {
+      if (mode === 'sample') {
+        openConfirm('Reset Data Contoh', 'Semua perubahan anda akan digantikan dengan data contoh asal.', () => {
+          state = getDefaultState();
+          saveState();
+          renderAll();
+          showToast('Data contoh dipulihkan.');
+        });
+      } else {
+        openConfirm('Kosongkan Semua Data', 'Semua rekod dalam sistem akan dikosongkan. Tindakan ini tidak boleh dibatalkan.', () => {
+          state = { latihan: [], perbandinganHist: {}, kompetensi: [], sangkutan: [], summarySangkutan: [] };
+          saveState();
+          renderAll();
+          showToast('Semua data telah dikosongkan.');
+        });
+      }
+    }
+
+    function exportCSV(type) {
+      let rows = [];
+      let filename = `laporan_${type}_2026.csv`;
+      if (type === 'latihan') {
+        rows.push(['Kumpulan', 'Pusat Tanggungjawab', 'Kursus', 'Kos (RM)', 'Lelaki', 'Wanita', 'USIM', 'Luar', 'Pengurusan Tertinggi', 'P&P', 'Pelaksana', 'Jumlah Penyertaan']);
+        state.latihan.forEach(r => {
+          const usimVal = Number(r.usim) || 0;
+          const luarVal = Number(r.luar) || 0;
+          const totalP = usimVal + luarVal;
+          rows.push([r.group, r.name, r.kursus, r.kos, r.lelaki, r.wanita, usimVal, luarVal, r.tertinggi, r.pnp, r.pelaksana, totalP]);
+        });
+      } else if (type === 'kompetensi') {
+        rows.push(['PTJ', 'Nama Program', 'Kompetensi', 'Tempat', 'Tarikh', 'Penyertaan', 'Anjuran', 'Kos (RM)']);
+        state.kompetensi.forEach(r => rows.push([r.ptj, r.nama, r.kompetensi, r.tempat, r.tarikh, r.penyertaan, r.anjuran, r.kos]));
+      } else if (type === 'perbandingan') {
+        rows.push(['PTJ', 'Kursus 2026', 'Kos 2026', 'Peserta 2026', 'Kursus 2025', 'Kos 2025', 'Peserta 2025', 'Kursus 2024', 'Kos 2024', 'Peserta 2024']);
+        state.latihan.forEach(r => {
+          const h = state.perbandinganHist[r.id] || {};
+          rows.push([r.name, r.kursus, r.kos, (Number(r.usim) || 0) + (Number(r.luar) || 0), h.k2025 || 0, h.kos2025 || 0, h.p2025 || 0, h.k2024 || 0, h.kos2024 || 0, h.p2024 || 0]);
+        });
+      } else if (type === 'kompetensi') {
+        rows.push(['PTJ', 'Nama Program', 'Kompetensi', 'Tempat', 'Tarikh', 'Penyertaan', 'Anjuran', 'Kos (RM)']);
+        state.kompetensi.forEach(r => rows.push([r.ptj, r.nama, r.kompetensi, r.tempat, r.tarikh, r.penyertaan, r.anjuran, r.kos]));
+      } else if (type === 'perbandingan') {
+        rows.push(['PTJ', 'Kursus 2026', 'Kos 2026', 'Peserta 2026', 'Kursus 2025', 'Kos 2025', 'Peserta 2025', 'Kursus 2024', 'Kos 2024', 'Peserta 2024']);
+        state.latihan.forEach(r => {
+          const h = state.perbandinganHist[r.id] || {};
+          rows.push([r.name, r.kursus, r.kos, (Number(r.lelaki) || 0) + (Number(r.wanita) || 0), h.k2025 || 0, h.kos2025 || 0, h.p2025 || 0, h.k2024 || 0, h.kos2024 || 0, h.p2024 || 0]);
+        });
+      } else if (type === 'sangkutan') {
+        rows.push(['No Staf', 'Nama', 'Jawatan', 'PTJ', 'Agensi', 'Tarikh', 'Pemantau', 'Peruntukan Pendaftar', 'Peruntukan PTJ', 'Status', 'Kod MyTrams']);
+        state.sangkutan.forEach(r => rows.push([r.noStaf, r.nama, r.jawatan, r.ptj, r.agensi, r.tarikh, r.tarikhPemantau, r.peruntukanPendaftar, r.peruntukanPtj, r.status, r.kodMyTrams]));
+      } else if (type === 'summary-sangkutan') {
+        rows.push(['Tahun', 'P&P L', 'P&P P', 'Pelaksana L', 'Pelaksana P', 'Luar L', 'Luar P', 'Dalam L', 'Dalam P', 'Catatan']);
+        state.summarySangkutan.forEach(r => rows.push([r.tahun, r.pnpL, r.pnpP, r.pelL, r.pelP, r.luarL, r.luarP, r.dalamL, r.dalamP, r.catatan]));
+      }
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast(`Fail ${filename} dimuat turun.`);
+    }
+
+    // =========================================================================
+    // GOOGLE SHEETS SYNC (READ-ONLY SOURCE -> NEW REPORT SHEET)
+    // =========================================================================
+    const SYNC_URL_KEY = 'usim_gas_webapp_url_v1';
+
+    function openSheetSyncModal() {
+      document.getElementById('sync-webapp-url').value = window.APPS_SCRIPT_URL || localStorage.getItem(SYNC_URL_KEY) || '';
+      document.getElementById('sync-status').classList.add('hidden');
+      const el = document.getElementById('sync-overlay');
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeSheetSyncModal() {
+      const el = document.getElementById('sync-overlay');
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function setSyncStatus(text, isError = false) {
+      const box = document.getElementById('sync-status');
+      box.textContent = text;
+      box.className = `rounded-lg p-3 font-mono text-[11px] max-h-40 overflow-auto whitespace-pre-wrap ${isError ? 'bg-rose-50 text-rose-800 border border-rose-200' : 'bg-emerald-50 text-usim-900 border border-emerald-200'}`;
+    }
+
+    async function testSheetGid(gid) {
+      const url = document.getElementById('sync-webapp-url').value.trim();
+      if (!url) { setSyncStatus('Sila masukkan Web App URL dahulu.', true); return; }
+      localStorage.setItem(SYNC_URL_KEY, url);
+      setSyncStatus(`Menarik data dari GID ${gid}...`);
+      try {
+        const res = await fetch(`${url}?action=getByGid&gid=${encodeURIComponent(gid)}`);
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message || 'Gagal membaca sheet.');
+        setSyncStatus(
+          `Berjaya!\nNama Sheet: ${json.sheetName}\nJumlah Baris Data: ${json.rows.length}\nTajuk Lajur (Headers):\n- ${(json.headers || []).join('\n- ')}`
+        );
+        showToast(`Data GID ${gid} berjaya disemak.`);
+      } catch (err) {
+        setSyncStatus('Ralat: ' + err.message, true);
+      }
+    }
+
+    // Pemetaan pintar mengikut struktur seksyen A/B/C/D dari Google Sheet asal
+    function parseNum(v) {
+      const n = parseFloat(String(v ?? '').replace(/,/g, '').replace(/[^0-9.\-]/g, ''));
+      return isNaN(n) ? 0 : n;
+    }
+
+    async function importAndMapFromSheets() {
+      const url = document.getElementById('sync-webapp-url').value.trim();
+      if (!url) { setSyncStatus('Sila masukkan Web App URL dahulu.', true); return; }
+      localStorage.setItem(SYNC_URL_KEY, url);
+      setSyncStatus('Menarik & memadankan data daripada kedua-dua sheet (491291035 & 1502600884)...');
+
+      try {
+        const [res1, res2] = await Promise.all([
+          fetch(`${url}?action=getByGid&gid=491291035`).then(r => r.json()),
+          fetch(`${url}?action=getByGid&gid=1502600884`).then(r => r.json())
+        ]);
+
+        let log = [];
+        let ptjMap = {};
+        let newSangkutan = [];
+        let newKompetensi = [];
+
+        // Proses Sheet 1: LAPORAN PELAKSANAAN 2026 (Seksyen A, B, C)
+        if (res1 && res1.status === 'success') {
+          const allRows1 = [res1.headers || [], ...(res1.rows || [])];
+          let sec = '';
+          allRows1.forEach(row => {
+            const first = String(row[0] || '').trim();
+            const upper = first.toUpperCase();
+            if (upper.startsWith('A :') || upper.includes('TERBUKA / HIBRID')) { sec = 'A'; return; }
+            if (upper.startsWith('B :') || upper.includes('PROGRAM PENJANAAN')) { sec = 'B'; return; }
+            if (upper.startsWith('C :') || upper.includes('PROGRAM SANGKUTAN')) { sec = 'C'; return; }
+            if (!first || upper === 'BIL' || !/^\d+$/.test(first)) return;
+
+            if (sec === 'A' || sec === 'B') {
+              const ptjName = String(row[1] || '').trim() || 'Lain-lain PTJ';
+              if (!ptjMap[ptjName]) {
+                ptjMap[ptjName] = { id: Object.keys(ptjMap).length + 1, group: 'ptj', name: ptjName, kursus: 0, kos: 0, lelaki: 0, wanita: 0, usim: 0, luar: 0, tertinggi: 0, pnp: 0, pelaksana: 0 };
+              }
+              ptjMap[ptjName].kursus += 1;
+              ptjMap[ptjName].lelaki += parseNum(row[4]);
+              ptjMap[ptjName].wanita += parseNum(row[5]);
+              ptjMap[ptjName].usim += parseNum(row[7]);
+              ptjMap[ptjName].luar += parseNum(row[8]);
+              ptjMap[ptjName].kos += parseNum(row[23]); // Lajur X: Kos Program (RM)
+            } else if (sec === 'C') {
+              newSangkutan.push({
+                id: Date.now() + newSangkutan.length,
+                ptj: String(row[1] || '').trim(),
+                nama: String(row[2] || '').trim(),
+                noStaf: String(row[3] || '').trim(),
+                jawatan: String(row[5] || '').trim(), // Kategori
+                agensi: String(row[7] || '').trim(),  // Tempat Sangkutan
+                tarikh: String(row[8] || '').trim(),
+                tarikhPemantau: String(row[9] || '').trim(),
+                peruntukanPendaftar: parseNum(row[13]),
+                peruntukanPtj: 0,
+                status: 'Dalam Proses',
+                kodMyTrams: '-'
+              });
+            }
+          });
+          log.push(`Sheet 1 (2026): ${Object.keys(ptjMap).length} PTJ & ${newSangkutan.length} rekod sangkutan ditemui.`);
+        } else {
+          log.push('Sheet 1 (491291035): gagal dibaca.');
+        }
+
+        // Proses Sheet 2: PERANCANGAN 2027 (Seksyen A -> Summary Kompetensi)
+        if (res2 && res2.status === 'success') {
+          const allRows2 = [res2.headers || [], ...(res2.rows || [])];
+          let sec = '';
+          allRows2.forEach(row => {
+            const first = String(row[0] || '').trim();
+            const upper = first.toUpperCase();
+            if (upper.startsWith('A :') || upper.includes('KOMPETENSI FUNGSIAN')) { sec = 'A'; return; }
+            if (upper.startsWith('B :') || upper.startsWith('C :') || upper.startsWith('D :')) { sec = 'OTHER'; return; }
+            if (sec !== 'A' || !first || upper === 'BIL' || !/^\d+$/.test(first)) return;
+
+            newKompetensi.push({
+              id: Date.now() + 1000 + newKompetensi.length,
+              ptj: String(row[1] || '').trim(),
+              nama: String(row[2] || '').trim(),
+              kompetensi: String(row[3] || '').trim() || '-',
+              tempat: String(row[4] || '').trim() || '-',
+              tarikh: String(row[5] || '').trim() || '-',
+              penyertaan: parseNum(row[6]),
+              anjuran: String(row[7] || '').trim() || 'Dalaman USIM',
+              kos: parseNum(row[8])
+            });
+          });
+          log.push(`Sheet 2 (2027): ${newKompetensi.length} program kompetensi ditemui.`);
+        } else {
+          log.push('Sheet 2 (1502600884): gagal dibaca.');
+        }
+
+        if (Object.keys(ptjMap).length > 0) state.latihan = Object.values(ptjMap);
+        if (newSangkutan.length > 0) state.sangkutan = newSangkutan;
+        if (newKompetensi.length > 0) state.kompetensi = newKompetensi;
+
+        saveState();
+        renderAll();
+        setSyncStatus('Padanan Automatik Selesai!\n' + log.join('\n') + '\n\nAnda boleh terus semak atau klik "Simpan ke Sheet".');
+        showToast('Data Google Sheet berjaya dipadankan!');
+      } catch (err) {
+        setSyncStatus('Ralat padanan: ' + err.message, true);
+      }
+    }
+
+    async function saveAllToNewSheet(isAuto = false) {
+      const inputEl = document.getElementById('sync-webapp-url');
+      let url = (inputEl ? inputEl.value : '').trim() || window.APPS_SCRIPT_URL || localStorage.getItem(SYNC_URL_KEY) || '';
+      if (!url && typeof window.dapatkanUrlDariFirebase === 'function') {
+        await window.dapatkanUrlDariFirebase();
+        url = window.APPS_SCRIPT_URL || localStorage.getItem(SYNC_URL_KEY) || '';
+      }
+      if (!url) {
+        if (!isAuto) {
+          openSheetSyncModal();
+          setSyncStatus('Sila masukkan Web App URL dahulu sebelum menyimpan ke Google Sheet.', true);
+          showToast('Sila tetapkan Web App URL dahulu.', true);
+        }
+        return;
+      }
+      localStorage.setItem(SYNC_URL_KEY, url);
+
+      // Sediakan kesemua 5 set data untuk disimpan ke tab masing-masing
+      const payloads = [
+        {
+          targetSheet: 'LAPORAN LATIHAN 2026',
+          headers: ['Kumpulan', 'Pusat Tanggungjawab', 'Kursus', 'Kos (RM)', 'Lelaki', 'Wanita', 'USIM', 'Luar', 'Pengurusan Tertinggi', 'P&P', 'Pelaksana', 'Jum. Penyertaan'],
+          rows: state.latihan.map(r => {
+            const usimVal = Number(r.usim) || 0;
+            const luarVal = Number(r.luar) || 0;
+            const totalP = usimVal + luarVal;
+            return [
+              r.group === 'utama' ? 'PTJ Latihan Utama' : 'PTJ',
+              r.name, r.kursus, r.kos, r.lelaki, r.wanita,
+              usimVal, luarVal, r.tertinggi, r.pnp, r.pelaksana,
+              totalP
+            ];
+          })
+        },
+        {
+          targetSheet: 'SUMMARY KOMPETENSI',
+          headers: ['PTJ', 'Nama Program / Kursus', 'Kompetensi Fungsian', 'Tempat / Platform', 'Tarikh', 'Penyertaan', 'Anjuran', 'Kos Program (RM)'],
+          rows: state.kompetensi.map(r => [
+            r.ptj, r.nama, r.kompetensi, r.tempat, r.tarikh, r.penyertaan, r.anjuran, r.kos
+          ])
+        },
+        {
+          targetSheet: 'PERBANDINGAN 2024-2026',
+          headers: ['Pusat Tanggungjawab', 'Kursus 2026', 'Kos 2026 (RM)', 'Peserta 2026', 'Kursus 2025', 'Kos 2025 (RM)', 'Peserta 2025', 'Kursus 2024', 'Kos 2024 (RM)', 'Peserta 2024'],
+          rows: state.latihan.map(r => {
+            const h = state.perbandinganHist[r.id] || {};
+            const p26 = (Number(r.usim) || 0) + (Number(r.luar) || 0);
+            return [
+              r.name,
+              r.kursus, r.kos, p26,
+              h.k2025 || 0, h.kos2025 || 0, h.p2025 || 0,
+              h.k2024 || 0, h.kos2024 || 0, h.p2024 || 0
+            ];
+          })
+        },
+        {
+          targetSheet: 'PROGRAM SANGKUTAN 2026',
+          headers: ['No. Staf', 'Nama', 'Jawatan', 'PTJ', 'Agensi Dipilih', 'Tarikh', 'Tarikh Pemantau', 'Peruntukan Pendaftar (RM)', 'Peruntukan PTJ (RM)', 'Status Laporan', 'Kod MyTrams'],
+          rows: state.sangkutan.map(r => [
+            r.noStaf, r.nama, r.jawatan, r.ptj, r.agensi, r.tarikh, r.tarikhPemantau, r.peruntukanPendaftar, r.peruntukanPtj, r.status, r.kodMyTrams
+          ])
+        },
+        {
+          targetSheet: 'SUMMARY SANGKUTAN',
+          headers: ['Tahun', 'P&P (L)', 'P&P (P)', 'Pelaksana (L)', 'Pelaksana (P)', 'Luar Negara (L)', 'Luar Negara (P)', 'Dalam Negara (L)', 'Dalam Negara (P)', 'Catatan'],
+          rows: state.summarySangkutan.map(r => [
+            r.tahun, r.pnpL, r.pnpP, r.pelL, r.pelP, r.luarL, r.luarP, r.dalamL, r.dalamP, r.catatan
+          ])
+        }
+      ];
+
+      if (!isAuto) {
+        setSyncStatus(`Mula menghantar ${payloads.length} tab data ke Google Sheet Laporan Baharu...`);
+      }
+      try {
+        for (let i = 0; i < payloads.length; i++) {
+          const p = payloads[i];
+          if (!isAuto) {
+            setSyncStatus(`Menyimpan (${i + 1}/${payloads.length}): ${p.targetSheet} (${p.rows.length} baris)...`);
+          }
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(p)
+          });
+          // Jeda ringkas supaya Apps Script tidak bertindih semasa menulis ke tab
+          await new Promise(resolve => setTimeout(resolve, 600));
+        }
+
+        const ringkasan = payloads.map(p => `✓ ${p.targetSheet} (${p.rows.length} baris)`).join('\n');
+        if (!isAuto) {
+          setSyncStatus(`Selesai! Semua 5 tab telah dihantar ke Google Sheet Laporan Baharu:\n${ringkasan}`);
+          showToast('Semua 5 tab data berjaya disimpan ke Google Sheet!');
+        } else {
+          showToast('Perubahan auto-disimpan ke Google Sheet.');
+        }
+      } catch (err) {
+        if (!isAuto) {
+          setSyncStatus('Ralat semasa menyimpan: ' + err.message, true);
+          showToast('Ralat menyimpan: ' + err.message, true);
+        } else {
+          console.warn('Auto-simpan ke Google Sheet gagal:', err);
+        }
+      }
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    function renderAll() {
+      renderDashboard();
+      renderLatihan();
+      renderKompetensi();
+      renderPerbandingan();
+      renderSangkutan();
+      renderSummarySangkutan();
+    }
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+
+  <!-- INTEGRASI FIREBASE FIRESTORE (SIMPAN & TARIK URL GOOGLE APPS SCRIPT) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA0QcOwYf4C5EZCz-HsMdMhbYkCCf-AQPw",
+      authDomain: "keseluruhan-report.firebaseapp.com",
+      projectId: "keseluruhan-report",
+      storageBucket: "keseluruhan-report.firebasestorage.app",
+      messagingSenderId: "927786678556",
+      appId: "1:927786678556:web:6af2253b689a39b4a1a2d9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    window.APPS_SCRIPT_URL = "";
+
+    // 1. Tarik URL secara automatik dari Firebase semasa halaman dibuka
+    window.dapatkanUrlDariFirebase = async function () {
+      const badge = document.getElementById("firebase-conn-badge");
+      try {
+        const docRef = doc(db, "tetapan", "url");
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists() && docSnap.data().url) {
+          window.APPS_SCRIPT_URL = docSnap.data().url;
+          localStorage.setItem(SYNC_URL_KEY, window.APPS_SCRIPT_URL);
+          const input = document.getElementById("sync-webapp-url");
+          if (input) input.value = window.APPS_SCRIPT_URL;
+          if (badge) {
+            badge.textContent = "Status Firebase: ✓ Bersambung (URL berjaya dimuatkan dari tetapan/url)";
+            badge.className = "text-[11px] mt-1.5 font-semibold text-emerald-700";
+          }
+          console.log("URL Google Sheet berjaya dimuatkan dari Firebase!");
+        } else {
+          if (badge) {
+            badge.textContent = "Status Firebase: ✓ Bersambung, tetapi dokumen 'tetapan/url' belum wujud. Masukkan URL & klik 'Simpan URL' untuk menciptanya.";
+            badge.className = "text-[11px] mt-1.5 font-semibold text-amber-700";
+          }
+          console.log("Dokumen tetapan/url belum ada di Firebase.");
+        }
+      } catch (error) {
+        if (error && error.code === "permission-denied") {
+          if (badge) {
+            badge.textContent = "Status Firebase: ✗ Disekat (permission-denied). Sila pastikan Rules untuk /tetapan/url telah klik Publish.";
+            badge.className = "text-[11px] mt-1.5 font-semibold text-rose-700";
+          }
+          console.warn("Akses Firestore disekat (permission-denied). Sila kemaskini Firestore Rules untuk 'tetapan/url' di Firebase Console. Menggunakan URL localStorage buat sementara.");
+          const fallbackUrl = localStorage.getItem(SYNC_URL_KEY) || "";
+          if (fallbackUrl) {
+            window.APPS_SCRIPT_URL = fallbackUrl;
+            const input = document.getElementById("sync-webapp-url");
+            if (input) input.value = fallbackUrl;
+          }
+        } else {
+          if (badge) {
+            badge.textContent = "Status Firebase: ✗ Ralat (" + (error.code || error.message) + ")";
+            badge.className = "text-[11px] mt-1.5 font-semibold text-rose-700";
+          }
+          console.error("Gagal tarik URL dari Firebase:", error);
+        }
+      }
+    };
+
+    // 2. Simpan URL ke Firebase Firestore (dipanggil oleh butang "Simpan URL")
+    window.saveUrlToFirebase = async function () {
+      const input = document.getElementById("sync-webapp-url");
+      const url = (input ? input.value : "").trim();
+      if (!url) {
+        setSyncStatus("Sila masukkan Web App URL dahulu sebelum simpan ke Firebase.", true);
+        return;
+      }
+      setSyncStatus("Menyimpan URL ke Firebase Firestore...");
+      try {
+        await setDoc(doc(db, "tetapan", "url"), {
+          url: url,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        window.APPS_SCRIPT_URL = url;
+        localStorage.setItem(SYNC_URL_KEY, url);
+        setSyncStatus("Berjaya! URL Google Sheet telah disimpan secara online di Firebase.");
+        showToast("URL disimpan ke Firebase.");
+      } catch (err) {
+        setSyncStatus("Ralat menyimpan ke Firebase: " + err.message, true);
+        showToast("Gagal simpan ke Firebase.", true);
+      }
+    };
+
+    // 3. Fungsi hantar data ke Sheet menggunakan URL dari Firebase
+    window.hantarDataKeSheet = async function (dataBorang) {
+      if (!window.APPS_SCRIPT_URL) {
+        await window.dapatkanUrlDariFirebase();
+      }
+      if (!window.APPS_SCRIPT_URL) {
+        showToast("URL Google Sheet belum ditetapkan di Firebase.", true);
+        return;
+      }
+      try {
+        await fetch(window.APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(dataBorang)
+        });
+        showToast("Berjaya disimpan ke Google Sheet!");
+      } catch (err) {
+        showToast("Ralat semasa menyimpan data: " + err.message, true);
+      }
+    };
+
+    // Jalankan semasa halaman dibuka
+    window.dapatkanUrlDariFirebase();
+  </script>
+</body>
+</html>
