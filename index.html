@@ -19,20 +19,20 @@
           fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
             usim: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              600: '#059669',
-              700: '#047857',
-              800: '#0f5132',
-              900: '#14532d',
-              950: '#0b341c',
+              50: '#f4f7f2',
+              100: '#e3ebe0',
+              600: '#3f6236',
+              700: '#32502a',
+              800: '#274021',
+              900: '#1f331a',
+              950: '#142211',
             },
             gold: {
               50: '#fffbeb',
               100: '#fef3c7',
-              500: '#d97706',
-              600: '#b45309',
-              700: '#92400e',
+              500: '#c98a1c',
+              600: '#a86f10',
+              700: '#85550a',
             }
           }
         }
@@ -40,7 +40,14 @@
     }
   </script>
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+    body { font-family: 'Inter', sans-serif; background-color: #f6f7f4; }
+    .hero-banner-pattern {
+      background-color: #21361c;
+      background-image:
+        radial-gradient(circle at 85% 20%, rgba(201, 138, 28, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 12% 85%, rgba(114, 155, 100, 0.24) 0%, transparent 42%),
+        url("data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4e3ce' fill-opacity='0.06'%3E%3Cpath d='M28 0l28 28-28 28L0 28 28 0zm0 8.485L8.485 28 28 47.515 47.515 28 28 8.485zM28 16l12 12-12 12-12-12 12-12z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
     .nav-item.active {
       background-color: rgba(255, 255, 255, 0.14);
       border-left: 4px solid #f59e0b;
@@ -126,10 +133,6 @@
 
       <!-- Sidebar Footer Actions -->
       <div class="p-4 border-t border-white/10 space-y-2 bg-black/15">
-        <button onclick="openConfirmReset('sample')" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          Reset Data Contoh
-        </button>
         <button onclick="openConfirmReset('clear')" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/30 text-xs font-medium text-rose-100 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
           Kosongkan Semua Data
@@ -176,12 +179,32 @@
 
         <!-- 1. DASHBOARD UTAMA -->
         <section id="view-dashboard" class="view-section fade-in space-y-6">
-          <div id="sample-banner" class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
-            <div class="flex items-center gap-2">
-              <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              <span><strong>Nota:</strong> Paparan awal menggunakan <strong>data contoh</strong> sehingga data terkini berjaya ditarik daripada Google Sheet secara automatik.</span>
+          <!-- Hero Banner dengan Corak Halus & Hijau Warm -->
+          <div class="hero-banner-pattern relative overflow-hidden rounded-3xl p-6 sm:p-8 text-white shadow-lg border border-usim-700/40">
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+              <div class="space-y-2.5 max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-[11px] font-medium text-amber-200 tracking-wide">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+                  Seksyen Latihan &amp; Pembangunan · Jabatan Pendaftar, USIM
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight text-white">
+                  Sistem Laporan Latihan &amp; Sangkutan <span class="text-amber-300">2026</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-usim-100/90 leading-relaxed">
+                  Paparan bersepadu bagi memantau pelaksanaan kursus, perbelanjaan latihan, pemetaan kompetensi staf, perbandingan prestasi 2024–2026 serta rekod program sangkutan secara masa nyata.
+                </p>
+              </div>
+              <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
+                <button onclick="switchView('latihan')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-usim-950 text-xs font-bold shadow-md transition flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                  Laporan Latihan
+                </button>
+                <button onclick="switchView('sangkutan')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm transition flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                  Program Sangkutan
+                </button>
+              </div>
             </div>
-            <button onclick="document.getElementById('sample-banner').classList.add('hidden')" class="text-amber-700 hover:text-amber-900 font-semibold underline">Tutup</button>
           </div>
 
           <!-- KPI Cards -->
@@ -709,44 +732,11 @@
 
     function getDefaultState() {
       return {
-        latihan: [
-          { id: 1, group: 'utama', name: 'JABATAN PENDAFTAR', kursus: 45, kos: 125000, lelaki: 680, wanita: 920, usim: 1520, luar: 80, tertinggi: 24, pnp: 610, pelaksana: 966 },
-          { id: 2, group: 'utama', name: 'CETL', kursus: 28, kos: 64500, lelaki: 310, wanita: 490, usim: 760, luar: 40, tertinggi: 12, pnp: 680, pelaksana: 108 },
-          { id: 3, group: 'utama', name: 'SDEC', kursus: 19, kos: 48200, lelaki: 290, wanita: 210, usim: 470, luar: 30, tertinggi: 6, pnp: 210, pelaksana: 284 },
-          { id: 4, group: 'ptj', name: 'FSU', kursus: 22, kos: 38400, lelaki: 240, wanita: 360, usim: 540, luar: 60, tertinggi: 8, pnp: 412, pelaksana: 180 },
-          { id: 5, group: 'ptj', name: 'FST', kursus: 31, kos: 72150, lelaki: 420, wanita: 480, usim: 850, luar: 50, tertinggi: 10, pnp: 590, pelaksana: 300 },
-          { id: 6, group: 'ptj', name: 'JABATAN BENDAHARI', kursus: 14, kos: 29800, lelaki: 110, wanita: 190, usim: 295, luar: 5, tertinggi: 5, pnp: 85, pelaksana: 210 },
-          { id: 7, group: 'ptj', name: 'JABATAN PERPUSTAKAAN', kursus: 12, kos: 18500, lelaki: 95, wanita: 165, usim: 240, luar: 20, tertinggi: 3, pnp: 72, pelaksana: 185 }
-        ],
-        perbandinganHist: {
-          1: { k2025: 42, kos2025: 118000, p2025: 1480, k2024: 38, kos2024: 105000, p2024: 1320 },
-          2: { k2025: 25, kos2025: 59000, p2025: 720, k2024: 22, kos2024: 51000, p2024: 640 },
-          3: { k2025: 21, kos2025: 52000, p2025: 540, k2024: 18, kos2024: 44000, p2024: 470 },
-          4: { k2025: 24, kos2025: 41000, p2025: 620, k2024: 20, kos2024: 36500, p2024: 510 },
-          5: { k2025: 29, kos2025: 68000, p2025: 840, k2024: 26, kos2024: 60200, p2024: 750 },
-          6: { k2025: 15, kos2025: 32000, p2025: 310, k2024: 13, kos2024: 28000, p2024: 270 },
-          7: { k2025: 10, kos2025: 15000, p2025: 220, k2024: 11, kos2024: 17500, p2024: 245 }
-        },
-        kompetensi: [
-          { id: 1, ptj: 'JABATAN PENDAFTAR', nama: 'Bengkel Kepimpinan & Tadbir Urus Strategik', kompetensi: 'Kepimpinan & Pengurusan', tempat: 'Dewan Senat, Canselori USIM', tarikhMula: '2026-02-18', tarikhTamat: '2026-02-19', penyertaan: 45, anjuran: 'Dalaman USIM', kos: 12500 },
-          { id: 2, ptj: 'SDEC', nama: 'Kursus Analitik Data & Automasi Google Workspace', kompetensi: 'Teknologi Digital & ICT', tempat: 'Makmal Komputer SDEC', tarikhMula: '2026-03-10', tarikhTamat: '2026-03-10', penyertaan: 35, anjuran: 'Dalaman USIM', kos: 8900 },
-          { id: 3, ptj: 'JABATAN BENDAHARI', nama: 'Kepatuhan Audit & Pengurusan Perolehan Kerajaan', kompetensi: 'Kewangan & Perolehan', tempat: 'Hotel Bangi Resort', tarikhMula: '2026-04-22', tarikhTamat: '2026-04-23', penyertaan: 20, anjuran: 'Luar USIM', kos: 18400 },
-          { id: 4, ptj: 'CETL', nama: 'Rekabentuk Kurikulum Berasaskan AI untuk Pensyarah', kompetensi: 'Pedagogi & Pengajaran', tempat: 'Dalam Talian (Microsoft Teams)', tarikhMula: '2026-05-14', tarikhTamat: '2026-05-14', penyertaan: 120, anjuran: 'Dalaman USIM', kos: 4500 }
-        ],
-        sangkutan: [
-          { id: 1, noStaf: 'U1234', nama: 'Ahmad Faiz bin Ramli', jawatan: 'Pegawai Tadbir (N9)', ptj: 'JABATAN PENDAFTAR', agensi: 'Kementerian Pendidikan Tinggi (KPT)', tarikh: '01/04/2026 - 30/06/2026', tarikhPemantau: '15/05/2026', peruntukanPendaftar: 3500, peruntukanPtj: 1200, status: 'Selesai', kodMyTrams: 'MYT-2026-014' },
-          { id: 2, noStaf: 'U2456', nama: 'Nurul Huda binti Ismail', jawatan: 'Pegawai Teknologi Maklumat (F9)', ptj: 'SDEC', agensi: 'Unit Pemodenan Tadbiran (MAMPU)', tarikh: '01/07/2026 - 31/08/2026', tarikhPemantau: '28/07/2026', peruntukanPendaftar: 2800, peruntukanPtj: 800, status: 'Dalam Proses', kodMyTrams: 'MYT-2026-029' },
-          { id: 3, noStaf: 'U3110', nama: 'Mohd Azri bin Hashim', jawatan: 'Penolong Pegawai Kewangan (W5)', ptj: 'JABATAN BENDAHARI', agensi: 'Jabatan Akauntan Negara (JANM)', tarikh: '15/09/2026 - 15/11/2026', tarikhPemantau: '20/10/2026', peruntukanPendaftar: 2000, peruntukanPtj: 500, status: 'Belum Hantar', kodMyTrams: 'MYT-2026-041' }
-        ],
-        summarySangkutan: [
-          { tahun: 2020, pnpL: 1, pnpP: 2, pelL: 1, pelP: 1, luarL: 0, luarP: 0, dalamL: 2, dalamP: 3, catatan: 'PKP - Terhad dalam negara' },
-          { tahun: 2021, pnpL: 2, pnpP: 1, pelL: 0, pelP: 2, luarL: 0, luarP: 0, dalamL: 2, dalamP: 3, catatan: 'Pelaksanaan hibrid' },
-          { tahun: 2022, pnpL: 3, pnpP: 4, pelL: 2, pelP: 2, luarL: 1, luarP: 1, dalamL: 4, dalamP: 5, catatan: '' },
-          { tahun: 2023, pnpL: 4, pnpP: 5, pelL: 2, pelP: 3, luarL: 2, luarP: 1, dalamL: 4, dalamP: 7, catatan: '' },
-          { tahun: 2024, pnpL: 5, pnpP: 4, pelL: 3, pelP: 2, luarL: 2, luarP: 2, dalamL: 6, dalamP: 4, catatan: '' },
-          { tahun: 2025, pnpL: 4, pnpP: 6, pelL: 2, pelP: 4, luarL: 1, luarP: 2, dalamL: 5, dalamP: 8, catatan: '' },
-          { tahun: 2026, pnpL: 2, pnpP: 1, pelL: 1, pelP: 0, luarL: 0, luarP: 0, dalamL: 3, dalamP: 1, catatan: 'Kemaskini semasa 2026' }
-        ]
+        latihan: [],
+        perbandinganHist: {},
+        kompetensi: [],
+        sangkutan: [],
+        summarySangkutan: []
       };
     }
 
@@ -1643,16 +1633,9 @@
     }
 
     function openConfirmReset(mode) {
-      if (mode === 'sample') {
-        openConfirm('Reset Data Contoh', 'Semua perubahan anda akan digantikan dengan data contoh asal.', () => {
-          state = getDefaultState();
-          saveState();
-          renderAll();
-          showToast('Data contoh dipulihkan.');
-        });
-      } else {
+      if (mode === 'clear') {
         openConfirm('Kosongkan Semua Data', 'Semua rekod dalam sistem akan dikosongkan. Tindakan ini tidak boleh dibatalkan.', () => {
-          state = { latihan: [], perbandinganHist: {}, kompetensi: [], sangkutan: [], summarySangkutan: [] };
+          state = getDefaultState();
           saveState();
           renderAll();
           showToast('Semua data telah dikosongkan.');
